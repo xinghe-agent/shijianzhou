@@ -186,7 +186,8 @@
 
 \subsection{问题一}
 \modeltitle{矿体顶板高程与厚度的确定}
-将褐铁矿层与腐泥土层合并作为研究矿体。设第 $i$ 个钻孔的平面坐标为
+假设钻孔垂直，将褐铁矿层与腐泥土层合并作为研究矿体，不设边界品位。
+设第 $i$ 个钻孔的平面坐标为
 $\boldsymbol p_i=(x_i,y_i)$，孔口高程为 $Z_i$，矿体顶、底板埋深分别为
 $a_i$ 和 $b_i$，则顶板高程为 $Z_i-a_i$，矿体厚度为 $b_i-a_i$。
 
@@ -195,16 +196,17 @@ $a_i$ 和 $b_i$，则顶板高程为 $Z_i-a_i$，矿体厚度为 $b_i-a_i$。
 顶板插值使用全部 350 个钻孔，厚度插值使用钻穿矿体的 340 个钻孔。
 对任一待插值量 $F\in\{T,H\}$，取高斯径向基函数，建立插值模型
 \begin{equation}
-  F(\boldsymbol p)=\sum_{j=1}^{n}\lambda_j
+  F(\boldsymbol p)=\overline F+\sum_{j=1}^{n}\lambda_j
   \exp\!\left(-\frac{\|\boldsymbol p-\boldsymbol p_j\|^2}{\ell^2}\right),
   \qquad F(\boldsymbol p_i)=F_i,\quad i=1,\ldots,n .
 \end{equation}
-其中，$\boldsymbol p=(x,y)$，$n$ 为有效钻孔数，$F_i$ 为对应观测值，
-$\ell>0$ 为尺度参数，系数 $\lambda_j$ 由插值条件确定。
+其中 $\overline F$ 为 $n$ 个观测值 $F_i$ 的均值。对顶板和厚度分别选取尺度
+$\ell>0$，将各孔坐标代入上式，解线性方程组得到系数 $\lambda_j$。
 
 \begin{samepage}
 \modeltitle{矿体重建与闭合截面边界的确定}
-设 $D$ 为钻孔控制的平面估算范围，底板高程为
+以孔口平面坐标的凸包 $D$ 限定估算范围，其边界仅用于截断外推。
+底板高程为
 $B(\boldsymbol p)=T(\boldsymbol p)-\max\{H(\boldsymbol p),0\}$。
 顶、底板之间的区域构成三维矿体。在任意高程 $z$ 处，水平截面及其闭合边界分别为
 \begin{equation}
@@ -214,6 +216,27 @@ $B(\boldsymbol p)=T(\boldsymbol p)-\max\{H(\boldsymbol p),0\}$。
 \end{samepage}
 
 \subsection{问题二}
+\modeltitle{镍品位与密度的三维插值}
+仅选取研究矿层内的采样区间。设第 $j$ 个区间位于第 $i$ 个钻孔，
+起止深度为 $u_j,v_j$，以区间中点代表该段样品。记 $c_j$ 为镍品位的百分数值，
+则样点坐标、镍质量分数和密度（$\mathrm{t/m^3}$）分别为
+\begin{equation}
+  \boldsymbol q_j=\left(x_i,y_i,Z_i-\frac{u_j+v_j}{2}\right),\qquad
+  g_j=\frac{c_j}{100},\qquad \rho_j=\mathrm{SG}_j .
+\end{equation}
+对 $F\in\{g,\rho\}$ 分别选取有效样点集 $I_F$。设水平与垂直尺度为
+$\ell_h,\ell_v>0$，对矿体内任一点 $\boldsymbol q=(x,y,z)$，建立三维高斯 RBF 模型
+\begin{equation}
+\begin{aligned}
+  r_j^2(\boldsymbol q)&=\frac{(x-x_j)^2+(y-y_j)^2}{\ell_h^2}
+                      +\frac{(z-z_j)^2}{\ell_v^2},\\
+  F(\boldsymbol q)&=\overline F+\sum_{j\in I_F}\lambda_j
+  \exp[-r_j^2(\boldsymbol q)],\qquad F(\boldsymbol q_j)=F_j\quad(j\in I_F).
+\end{aligned}
+\end{equation}
+其中 $(x_j,y_j,z_j)$ 为样点 $\boldsymbol q_j$ 的坐标。两类属性分别求解系数，
+各模型的尺度由问题四的交叉验证选取。缺失品位不影响相应密度样点的使用。
+
 \modeltitle{基于格林公式的截面面积计算}
 将问题一得到的截面边界 $\Gamma_z$ 按外环逆时针、内环顺时针定向。
 设第 $k$ 条闭合曲线为 $(x_k(t),y_k(t))$，$0\le t\le 1$。
@@ -242,9 +265,8 @@ $f_i=f(a+ih)$。复化梯形公式与复化辛普森公式分别为
 
 \begin{samepage}
 \modeltitle{矿石量与镍金属量的估算}
-设 $\rho(x,y,z)$ 为矿石密度（$\mathrm{t/m^3}$），$g(x,y,z)$ 为以小数表示的
-镍质量分数。对 $\rho$ 和 $\rho g$ 分别在矿体内积分，即得矿石量 $M$
-和镍金属量 $Q$，二者均以吨为单位。
+将截面划分为网格，以各网格在截面内的实际面积为权重，分别对 $\rho$ 和
+$\rho g$ 求和，再沿高程用上述两种公式积分，得到矿石量 $M$ 和镍金属量 $Q$（吨）。
 \begin{equation}
   M=\int_{z_{\min}}^{z_{\max}}\iint_{D_z}\rho\,\mathrm dx\,\mathrm dy\,\mathrm dz,
   \qquad
@@ -254,25 +276,31 @@ $f_i=f(a+ih)$。复化梯形公式与复化辛普森公式分别为
 
 \subsection{问题三}
 \modeltitle{缺失数据的插值补全}
-对缺失的镍品位，优先利用同一钻孔、同一岩层内上下相邻的有效样本进行线性插值。
-若缺少一侧样本，则利用邻近钻孔同一岩层的样本进行反距离加权插值。
-对未钻穿矿体的 10 个钻孔，采用问题一的径向基函数模型估计矿体厚度，
-并以已钻揭的矿层厚度为下界。
+研究矿层内有 28 个区间缺失镍品位，保留其密度观测。设缺失样点深度为 $d$，
+同孔同层上下最近的有效样点深度为 $d_1<d<d_2$，则
+\begin{equation}
+  \widehat g(d)=g_1+\frac{d-d_1}{d_2-d_1}(g_2-g_1).
+\end{equation}
+若缺少一侧样点，则用同层有效样点作三维 RBF 插值。
+对 10 个未钻穿孔，以终孔深度减去顶板埋深作为厚度下界，
+取该下界与问题一预测厚度的较大值作为补全值。
 
 \modeltitle{基于蒙特卡洛模拟的储量估算}
-设 $\widehat X$ 为顶板高程、矿体厚度、矿石密度或镍品位的基准值。
-对各变量施加随机扰动，第 $k$ 次模拟的取值为
+以顶板高程、厚度、密度和镍品位的观测值或补全值为 $\widehat X$，
+第 $k$ 次模拟对各输入加入正态扰动
 \begin{equation}
   X^{(k)}=\widehat X+\sigma_X\varepsilon_X^{(k)},\qquad
   \varepsilon_X^{(k)}\sim N(0,1),\quad k=1,\ldots,N .
 \end{equation}
-其中，$\sigma_X$ 根据测量精度或插值交叉验证残差确定。
-若扰动后厚度低于其下界、密度非正或镍质量分数超出 $[0,1]$，则重新抽样。
-每次模拟均根据顶板高程与厚度更新矿体边界，再按问题二计算矿石量与镍金属量。
+补全值的 $\sigma_X$ 取同类样本遮蔽后按原方法补全的残差标准差。
+观测值优先采用重复测量所得的标准差。现有数据缺少复测记录，
+故用问题四的交叉验证残差标准差乘以情景系数模拟综合误差，不将其视为仪器精度。
+厚度低于下界、密度非正或品位超出 $[0,1]$ 时重新抽样。
+每次用扰动后的数据重建边界和属性场，按问题二重新积分。
 
 \modeltitle{储量不确定性的量化}
-以 $Y_k$ 表示第 $k$ 次模拟得到的矿石量或镍金属量。独立模拟 $N$ 次后，
-储量的样本均值与标准差分别为
+以 $Y_k$ 表示第 $k$ 次模拟得到的体积、矿石量或镍金属量。独立模拟 $N$ 次后，
+样本均值与标准差分别为
 \begin{equation}
   \overline Y=\frac{1}{N}\sum_{k=1}^{N}Y_k,\qquad
   s_Y=\sqrt{\frac{1}{N-1}\sum_{k=1}^{N}(Y_k-\overline Y)^2}.
@@ -285,8 +313,42 @@ $f_i=f(a+ih)$。复化梯形公式与复化辛普森公式分别为
 \end{equation}
 
 \subsection{问题四}
+\modeltitle{空间插值误差的交叉验证}
+按钻孔分组交叉验证，同孔样点始终属于同一组。逐步抽稀训练钻孔，
+每次仅用训练数据选取 RBF 尺度，在固定验证孔上比较预测误差。对顶板高程、厚度、
+镍品位和密度分别计算均方根误差
+\begin{equation}
+  \mathrm{RMSE}=\sqrt{\frac{1}{m}\sum_{i=1}^{m}(\widehat F_i-F_i)^2},
+\end{equation}
+其中 $m$ 为验证集中该变量的有效观测数，补全值不参与评分。
+
+\modeltitle{积分误差与实际收敛阶}
+固定矿体模型，先在同一高程逐次减半截面网格间距，考察面积误差；
+再固定足够细的截面网格，逐次减半高程步长，比较两种积分公式的体积误差。
+设 $I_h$ 为步长 $h$ 下的面积或体积，若主误差项为 $Ch^p$，则
+\begin{equation}
+  p\approx\log_2\left|\frac{I_h-I_{h/2}}{I_{h/2}-I_{h/4}}\right|,
+  \qquad E_{h/4}\approx\frac{|I_{h/2}-I_{h/4}|}{2^p-1}.
+\end{equation}
+仅在相邻差值非零且估计阶数趋于稳定时使用上述误差估计。
+被积函数足够光滑时，复化梯形和复化辛普森公式的理论收敛阶分别为二阶和四阶。
 
 \subsection{问题五}
+\modeltitle{插值方法与误差参数的敏感性}
+固定估算范围和积分网格，分别将几何模型或属性模型中的 RBF 替换为反距离加权插值，
+采用相同的距离尺度，权重与距离平方成反比，在样点处直接取观测值。
+另取问题三的误差情景系数为 $0.5,1,1.5$，每次仅改变一个因素。
+以系数为 $1$ 的 RBF 模型为基准，对 $Y\in\{V,M,Q\}$ 计算均值相对变化率和变异系数
+\begin{equation}
+  \delta_Y=\frac{|\overline Y-\overline Y_0|}{|\overline Y_0|}\times100\%,
+  \qquad \mathrm{CV}_Y=\frac{s_Y}{|\overline Y|}\times100\%.
+\end{equation}
+其中 $\overline Y_0$ 为基准均值。检查边缘稀疏区的外推与异常振荡，
+比较施加厚度下界前后的储量变化。
+
+\modeltitle{模拟次数对估算结果的影响}
+分别取 $N=100,500,1000,2000$，每组独立重复模拟，
+比较各组均值和分位数区间端点的波动，以 $s_Y/\sqrt N$ 衡量模拟均值的标准误。
 
 \firstlevel{3、程序设计和实现}
 
