@@ -1,0 +1,297 @@
+% !TEX program = xelatex
+% ============================================================================
+%  淮安大学 数值分析专业实践周 2 报告（单文件版：封面 + 正文）
+%  第 1 页：封面（按《实践报告首页.docx》逐项还原）
+%  第 2 页起：报告题目与一级标题（无目录），按《报告书写要求》排版：
+%      题目        三号黑体（16bp）居中
+%      一级标题    四号黑体（14bp）居中，段前段后 0.5 倍行距
+%      正文汉字    小四宋体（12bp），1.5 倍行距（基线间距 23.4bp）
+%      英文/数字   Times New Roman
+%      页面        A4，上下左右页边距各 2.5cm
+%      页码        页脚中部，自第 2 页起用阿拉伯数字从“1”开始
+%  编译方式：XeLaTeX（需要 fontspec、xeCJK、geometry 宏包）
+% ============================================================================
+\documentclass[12pt,a4paper]{article}
+
+% 页面：先用封面尺寸（上下 1in，左右 1.25in）；正文处用 \newgeometry 改为 2.5cm
+\usepackage[a4paper,top=1in,bottom=1in,left=1.25in,right=1.25in,nohead,nofoot]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{amsmath,amssymb}
+
+% ----------------------------------------------------------------------------
+% 字体
+% ----------------------------------------------------------------------------
+% 西文：Times New Roman；默认中文：宋体
+\setmainfont{Times New Roman}
+\setCJKmainfont{SimSun}
+
+% 本机用户字体目录（仿宋_GB2312 / 楷体_GB2312 / 方正大标宋简体 安装在此）
+% 如换到其他电脑，请把 \userfonts 改为对应字体所在目录。
+\newcommand{\userfonts}{C:/Users/ZhuanZ（无密码）/AppData/Local/Microsoft/Windows/Fonts/}
+
+\newCJKfontfamily\songti{SimSun}                % 宋体
+\newfontfamily\songtilatin{SimSun}              % 宋体（西文/数字也用宋体，对应 Word 中 ascii="宋体"）
+% 仿宋_GB2312 无粗体字形，Word 中用“描边”模拟粗体（线宽 1.2bp）；FakeBold=2.86 等价还原
+\newCJKfontfamily\fangsong[Path=\userfonts, Extension=.ttf,
+  UprightFont=仿宋_GB2312, FakeBold=2.86]{仿宋_GB2312}
+% 楷体_GB2312（封面标题第 2、3 行，常规粗细）
+\newCJKfontfamily\kaiti[Path=\userfonts, Extension=.ttf,
+  UprightFont=楷体_GB2312]{楷体_GB2312}
+% 方正大标宋简体（“数 理 学 院”，Word 中同样为描边加粗）
+\newCJKfontfamily\dasong[Path=\userfonts, Extension=.TTF,
+  UprightFont=方正大标宋简体, FakeBold=2.0]{方正大标宋简体}
+% 黑体（正文题目、一级标题）
+\newCJKfontfamily\heiti{SimHei}
+\newCJKfontfamily\modeltitlefont[FakeBold=1.8]{SimSun}
+\newcommand{\modeltitle}[1]{%
+  \par\addvspace{4bp}\noindent
+  \hspace*{2em}\rule[0.04em]{0.66em}{0.66em}\hspace{1em}%
+  {\modeltitlefont #1}\par\nobreak
+}
+
+% ----------------------------------------------------------------------------
+% 封面版式宏（与 Word 文档对应）
+% ----------------------------------------------------------------------------
+% 下划线空位：Word 中为 0.72bp 粗、下沿距基线 2.76bp 的单实线
+\newcommand{\blankline}[1]{\rule[-2.76bp]{#1}{0.72bp}}
+% 放置单独一行：参数 1 为首行左缩进（自左边距 90bp 起算），参数 2 为行内容
+\newcommand{\putline}[2]{{\parindent=#1\relax #2\par}}
+
+% ----------------------------------------------------------------------------
+% 正文一级标题：四号黑体（14bp）居中，段前、段后各 0.5 倍行距（0.5 × 18.2bp）
+% 用法：\firstlevel{1、问题描述}
+% ----------------------------------------------------------------------------
+\newcommand{\firstlevel}[1]{%
+  \par\addvspace{9.1bp}%
+  {\centering\heiti\fontsize{14bp}{18.2bp}\selectfont #1\par}%
+  \addvspace{9.1bp}%
+}
+
+% 二级标题：左对齐，小四号黑体，按节自动编号
+\makeatletter
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}%
+  {7bp}{3bp}{\normalfont\heiti\fontsize{12bp}{18bp}\selectfont}}
+\makeatother
+
+\begin{document}
+
+% ============================================================================
+%  第 1 页：封面（不编页码）
+% ============================================================================
+\pagestyle{empty}
+\begingroup
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+% 正文区域顶端到第一行基线的距离 = 46.34bp（首行基线距页顶 72 + 46.34 = 118.34bp）
+\setlength{\topskip}{46.34bp}
+% 行距由每段 \fontsize{字号}{本行基线 - 上一行基线} 精确控制，不使用弹性行距
+\lineskiplimit=-\maxdimen
+\lineskip=0pt
+\xeCJKsetup{CJKecglue={}, CJKglue={}}   % 中西文间距一律显式给出，避免自动伸缩
+
+% ------------------------------ 标题（三行） --------------------------------
+% 42bp（Word 二号=42pt），行距 1.5 倍 → 基线间距 62.4bp
+% 第 1 行：仿宋_GB2312 加粗，居中（居中区右边界超出右边距 36.1bp，同 Word）
+{\fontsize{42bp}{62.4bp}\selectfont\fangsong
+ \putline{109.73bp}{淮\hspace{21.12bp}安\hspace{21.26bp}大\hspace{21.36bp}学}}
+
+% 第 2 行：楷体_GB2312
+{\fontsize{42bp}{62.4bp}\selectfont\kaiti
+ \putline{141.65bp}{数值分析}}
+
+% 第 3 行：楷体_GB2312；“2”及空格为 Times New Roman，中西文间距为 1/4 em
+{\fontsize{42bp}{62.4bp}\selectfont\kaiti
+ \putline{52.34bp}{专业实践周\hspace{10.61bp}2\hspace{21bp}报告}}
+
+% ------------------------- 两个空行（12bp / 23.4bp 行高） -------------------
+{\fontsize{12bp}{32.07bp}\selectfont\null\par}
+{\fontsize{12bp}{23.4bp}\selectfont\null\par}
+
+% ------------------------- 班级 / 学号 / 姓名（15bp 宋体） ------------------
+% 首行缩进 1 字符（15bp）+ 9 个半角空格（9×7.5bp）
+% 冒号后为下划线空位：班级 195.14bp，学号/姓名 202.58bp
+% 填写内容与标签同为 15bp 宋体（数字也是宋体），在下划线空位内水平居中，下划线全长不变
+{\fontsize{15bp}{28.44bp}\selectfont\songti
+ \putline{82.7bp}{班\hspace{7.47bp}级：\hspace*{-0.12bp}%
+   \rlap{\blankline{195.14bp}}\makebox[195.14bp][c]{\songtilatin 数据计算1241}}}
+{\fontsize{15bp}{31.2bp}\selectfont\songti
+ \putline{82.7bp}{学\hspace{7.47bp}号：\hspace*{-0.12bp}%
+   \rlap{\blankline{202.58bp}}\makebox[202.58bp][c]{\songtilatin 112412060139}}}
+{\fontsize{15bp}{31.2bp}\selectfont\songti
+ \putline{82.7bp}{姓\hspace{7.47bp}名：\hspace*{-0.12bp}%
+   \rlap{\blankline{202.58bp}}\makebox[202.58bp][c]{\songtilatin 邢贺}}}
+
+% ------------------------- 六个空行（12bp 字号，行高 23.4bp） ---------------
+{\fontsize{12bp}{26.16bp}\selectfont\null\par}
+{\fontsize{12bp}{23.4bp}\selectfont\null\par}
+{\fontsize{12bp}{23.4bp}\selectfont\null\par}
+{\fontsize{12bp}{23.4bp}\selectfont\null\par}
+{\fontsize{12bp}{23.4bp}\selectfont\null\par}
+{\fontsize{12bp}{23.4bp}\selectfont\null\par}
+
+% ------------------------- 两个空行（15bp 字号，行高 31.2bp） ---------------
+{\fontsize{15bp}{28.44bp}\selectfont\null\par}
+{\fontsize{15bp}{31.2bp}\selectfont\null\par}
+
+% ------------------------------ 数 理 学 院 --------------------------------
+% 方正大标宋简体加粗，15bp（小三），字间以 7.5bp 空格分隔；居中区左移 31.8bp
+{\fontsize{15bp}{31.2bp}\selectfont\dasong
+ \putline{168.41bp}{数\hspace{7.68bp}理\hspace{7.56bp}学\hspace{7.58bp}院}}
+
+% ------------------------------ 日期落款 -----------------------------------
+% 前导 19 个半角空格（19×7.5bp = 142.5bp）；数字为 Times New Roman，
+% “年/月/日”为宋体，中西文之间加 1/4 em 间距
+{\fontsize{15bp}{31.2bp}\selectfont
+ \putline{142.49bp}{2026\hspace{3.96bp}年\hspace{3.72bp}12\hspace{3.72bp}月\hspace{3.74bp}21-25\hspace{3.76bp}日}}
+
+\clearpage
+\endgroup
+
+% ============================================================================
+%  第 2 页起：正文（页边距 2.5cm，页码从 1 开始，页脚居中，无目录）
+% ============================================================================
+\newgeometry{margin=2.5cm}
+\pagenumbering{arabic}
+\pagestyle{plain}
+
+% 正文版式：小四号（12bp）宋体，1.5 倍行距（基线间距 23.4bp），首行缩进 2 字符
+\fontsize{12bp}{23.4bp}\selectfont
+\setlength{\parindent}{24bp}
+\setlength{\parskip}{0pt}
+
+% ------------------------------ 报告题目 ------------------------------------
+% 三号黑体（16bp）居中
+\begin{center}
+  {\heiti\fontsize{16bp}{20.8bp}\selectfont 地质体储量估算与不确定性分析\par}
+\end{center}
+
+% ------------------------------ 一级标题 ------------------------------------
+\firstlevel{1、问题描述}
+某红土镍矿区现有350个钻孔的勘探数据，记录了不同位置的岩层分布、矿石密度及镍品位等信息。现需根据有限的钻孔数据，确定矿体在不同深度的分布范围，估算矿体体积、矿石储量及镍金属量，并分析储量估算结果的不确定性与稳定性。
+\firstlevel{2、理论分析}
+\setcounter{section}{2}
+\subsection{问题分析}
+围绕红土镍矿储量估算及其可靠性评价，可将研究任务分为以下五个问题。
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \setlength{\parsep}{0pt}
+  \setlength{\parskip}{0pt}
+  \item 如何重建矿体的三维形态，确定不同深度的闭合截面边界？
+  \item 如何估算矿体体积、矿石量及镍金属量？
+  \item 数据缺失和测量误差会给储量估算带来多大的不确定性？
+  \item 如何评估空间插值和数值积分的误差及收敛阶？
+  \item 改变插值方法、误差模型和模拟次数后，储量估算结果是否稳定？
+\end{enumerate}
+
+\subsection{问题一}
+\modeltitle{矿体顶板高程与厚度的确定}
+将褐铁矿层与腐泥土层合并作为研究矿体。设第 $i$ 个钻孔的平面坐标为
+$\boldsymbol p_i=(x_i,y_i)$，孔口高程为 $Z_i$，矿体顶、底板埋深分别为
+$a_i$ 和 $b_i$，则顶板高程为 $Z_i-a_i$，矿体厚度为 $b_i-a_i$。
+
+\modeltitle{径向基函数插值模型的建立}
+采用径向基函数（RBF）分别插值顶板高程 $T$ 和矿体厚度 $H$。
+顶板插值使用全部 350 个钻孔，厚度插值使用钻穿矿体的 340 个钻孔。
+对任一待插值量 $F\in\{T,H\}$，取高斯径向基函数，建立插值模型
+\begin{equation}
+  F(\boldsymbol p)=\sum_{j=1}^{n}\lambda_j
+  \exp\!\left(-\frac{\|\boldsymbol p-\boldsymbol p_j\|^2}{\ell^2}\right),
+  \qquad F(\boldsymbol p_i)=F_i,\quad i=1,\ldots,n .
+\end{equation}
+其中，$\boldsymbol p=(x,y)$，$n$ 为有效钻孔数，$F_i$ 为对应观测值，
+$\ell>0$ 为尺度参数，系数 $\lambda_j$ 由插值条件确定。
+
+\begin{samepage}
+\modeltitle{矿体重建与闭合截面边界的确定}
+设 $D$ 为钻孔控制的平面估算范围，底板高程为
+$B(\boldsymbol p)=T(\boldsymbol p)-\max\{H(\boldsymbol p),0\}$。
+顶、底板之间的区域构成三维矿体。在任意高程 $z$ 处，水平截面及其闭合边界分别为
+\begin{equation}
+  D_z=\{\boldsymbol p\in D:B(\boldsymbol p)\le z\le T(\boldsymbol p)\},
+  \qquad \Gamma_z=\partial D_z .
+\end{equation}
+\end{samepage}
+
+\subsection{问题二}
+\modeltitle{基于格林公式的截面面积计算}
+将问题一得到的截面边界 $\Gamma_z$ 按外环逆时针、内环顺时针定向。
+设第 $k$ 条闭合曲线为 $(x_k(t),y_k(t))$，$0\le t\le 1$。
+由格林公式，高程 $z$ 处的截面面积为
+\begin{equation}
+  A(z)=\frac12\oint_{\Gamma_z}(x\,\mathrm dy-y\,\mathrm dx)
+  =\frac12\sum_k\int_0^1 (x_k y'_k-y_k x'_k)\,\mathrm dt .
+\end{equation}
+
+\modeltitle{截面面积与矿体体积的数值积分}
+将积分区间 $[a,b]$ 等分为 $n$ 段，$n$ 为正偶数，记 $h=(b-a)/n$，
+$f_i=f(a+ih)$。复化梯形公式与复化辛普森公式分别为
+\begin{equation}
+  \begin{aligned}
+    T_n(f)&=\frac{h}{2}\left(f_0+2\sum_{i=1}^{n-1}f_i+f_n\right),\\
+    S_n(f)&=\frac{h}{3}\left(f_0+4\sum_{i=1}^{n/2}f_{2i-1}
+                 +2\sum_{i=1}^{n/2-1}f_{2i}+f_n\right).
+  \end{aligned}
+\end{equation}
+先用上述两式分别计算各闭合曲线的积分，求得各高程的截面面积，再沿高程方向
+用相应公式计算矿体体积
+\begin{equation}
+  V=\int_{z_{\min}}^{z_{\max}} A(z)\,\mathrm dz ,
+\end{equation}
+其中 $z_{\min}$ 和 $z_{\max}$ 分别为矿体底板最低高程和顶板最高高程。
+
+\begin{samepage}
+\modeltitle{矿石量与镍金属量的估算}
+设 $\rho(x,y,z)$ 为矿石密度（$\mathrm{t/m^3}$），$g(x,y,z)$ 为以小数表示的
+镍质量分数。对 $\rho$ 和 $\rho g$ 分别在矿体内积分，即得矿石量 $M$
+和镍金属量 $Q$，二者均以吨为单位。
+\begin{equation}
+  M=\int_{z_{\min}}^{z_{\max}}\iint_{D_z}\rho\,\mathrm dx\,\mathrm dy\,\mathrm dz,
+  \qquad
+  Q=\int_{z_{\min}}^{z_{\max}}\iint_{D_z}\rho g\,\mathrm dx\,\mathrm dy\,\mathrm dz .
+\end{equation}
+\end{samepage}
+
+\subsection{问题三}
+\modeltitle{缺失数据的插值补全}
+对缺失的镍品位，优先利用同一钻孔、同一岩层内上下相邻的有效样本进行线性插值。
+若缺少一侧样本，则利用邻近钻孔同一岩层的样本进行反距离加权插值。
+对未钻穿矿体的 10 个钻孔，采用问题一的径向基函数模型估计矿体厚度，
+并以已钻揭的矿层厚度为下界。
+
+\modeltitle{基于蒙特卡洛模拟的储量估算}
+设 $\widehat X$ 为顶板高程、矿体厚度、矿石密度或镍品位的基准值。
+对各变量施加随机扰动，第 $k$ 次模拟的取值为
+\begin{equation}
+  X^{(k)}=\widehat X+\sigma_X\varepsilon_X^{(k)},\qquad
+  \varepsilon_X^{(k)}\sim N(0,1),\quad k=1,\ldots,N .
+\end{equation}
+其中，$\sigma_X$ 根据测量精度或插值交叉验证残差确定。
+若扰动后厚度低于其下界、密度非正或镍质量分数超出 $[0,1]$，则重新抽样。
+每次模拟均根据顶板高程与厚度更新矿体边界，再按问题二计算矿石量与镍金属量。
+
+\modeltitle{储量不确定性的量化}
+以 $Y_k$ 表示第 $k$ 次模拟得到的矿石量或镍金属量。独立模拟 $N$ 次后，
+储量的样本均值与标准差分别为
+\begin{equation}
+  \overline Y=\frac{1}{N}\sum_{k=1}^{N}Y_k,\qquad
+  s_Y=\sqrt{\frac{1}{N-1}\sum_{k=1}^{N}(Y_k-\overline Y)^2}.
+\end{equation}
+取模拟结果的第 $2.5\%$ 和第 $97.5\%$ 分位数作为储量的 $95\%$ 不确定性区间端点。
+当 $N$ 充分大时，储量均值的近似 $95\%$ 置信区间为
+\begin{equation}
+  \left[\overline Y-1.96\,\frac{s_Y}{\sqrt N},\;
+        \overline Y+1.96\,\frac{s_Y}{\sqrt N}\right].
+\end{equation}
+
+\subsection{问题四}
+
+\subsection{问题五}
+
+\firstlevel{3、程序设计和实现}
+
+\firstlevel{4、结果分析和检验}
+
+\firstlevel{5、优缺点和改进方向}
+
+\end{document}
