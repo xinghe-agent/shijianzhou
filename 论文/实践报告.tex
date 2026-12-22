@@ -162,7 +162,7 @@
 \endgroup
 
 % ============================================================================
-%  第 2 页起：正文（页边距 2.5cm，页码从 1 开始，页脚居中，无目录）
+%  第 2 页：摘要；第 3 页起：正文（页边距 2.5cm，自摘要起连续编号，无目录）
 % ============================================================================
 \newgeometry{margin=2.5cm}
 \pagenumbering{arabic}
@@ -172,6 +172,28 @@
 \fontsize{12bp}{23.4bp}\selectfont
 \setlength{\parindent}{24bp}
 \setlength{\parskip}{0pt}
+
+% ------------------------------ 摘要页 --------------------------------------
+\begingroup
+\newcommand{\abstractstrong}[1]{{\modeltitlefont\bfseries #1}}
+\begin{center}
+  {\heiti\fontsize{16bp}{20.8bp}\selectfont 基于数值方法的地质体储量估算与河流流量计算\par}
+  \vspace{9.1bp}
+  {\heiti\fontsize{14bp}{18.2bp}\selectfont 摘\quad 要\par}
+\end{center}
+
+针对有限观测数据下的地质体储量估算与河流流量计算问题，本文以\abstractstrong{插值重构、数值积分与误差分析}为主线，建立矿体空间模型和河流断面模型，利用 MATLAB 完成求解，并比较不同数值方法的精度与稳定性。计算过程覆盖数据整理、空间重构、积分求解与结果检验，重点分析离散观测如何转化为可计算的连续模型。
+
+针对地质体储量估算，依据350个钻孔数据，将LIM和SAP两层合并为研究矿体，采用\abstractstrong{高斯径向基函数插值}重建矿体及密度、品位分布，利用格林公式与复化积分估算储量。基准结果为\abstractstrong{矿石量4225.06万t、镍金属量64.13万t}。针对28个品位缺失区间和10个未钻穿钻孔分别补全品位与厚度，再进行100次蒙特卡洛模拟，得到镍金属量均值63.98万t、标准差1.45万t，95\%不确定性区间为61.46～66.73万t，并通过交叉验证与网格加密检验误差。顶板高程和厚度的交叉验证均方根误差分别为8.74 m和3.59 m。
+
+针对河流流量计算，依据NEON ARIK测站数据，建立\abstractstrong{一维流速面积模型与二维线性插值模型}，采用梯形、辛普森、高斯求积和样条积分计算流量。所选人工断面和ADCP断面的辛普森流量分别为135.683 L/s和41.981 L/s。169个人工断面的辛普森计算值与报告值平均绝对偏差为\abstractstrong{0.342 L/s}；参考算例中，前三种方法的收敛阶分别接近二、四、六阶。通过400次蒙特卡洛模拟与五种布点方案比较，分析测量误差和测点分布的影响。人工断面主要受流速误差影响，ADCP断面主要受坐标误差影响。在48个测速点下，解析断面的近岸加密方案误差为4.46\%，实测断面的自适应方案误差为13.14\%。进一步比较线性、幂函数、多项式和样条四类水位与流量拟合模型，以145组数据训练、33组数据验证，幂函数模型的均方根误差最低，为\abstractstrong{19.787 L/s}。
+
+综合两个问题，插值模型能够将离散观测转化为可积分的连续函数，数值积分实现储量与流量估计，随机模拟和验证试验进一步揭示误差来源。结果表明，\abstractstrong{插值精度、积分方法与测点分布共同影响计算结果}，应结合数据特征选择合适方法，为相关工程计算提供依据。两类案例形成从数据到模型、从数值结果到误差评价的完整实践过程。其中，储量计算将矿体形状与属性分布相结合，流量计算将断面几何与速度分布相结合，体现了数值方法在不同工程问题中的通用性。
+
+\par\addvspace{3bp}
+\noindent\abstractstrong{关键词：}空间插值；数值积分；储量估算；河流流量；蒙特卡洛模拟
+\endgroup
+\clearpage
 
 % ------------------------------ 报告题目 ------------------------------------
 % 三号黑体（16bp）居中
@@ -185,18 +207,13 @@
 \firstlevel{2、理论分析}
 \setcounter{section}{2}
 \subsection{问题分析}
-现有350个钻孔的坐标、岩性分层及化验数据，可用于估算红土镍矿的空间分布与储量，但钻孔之间的地层信息仍需推断，数据缺失和计算误差也会影响估算结果。因此，将研究任务归纳为{\modeltitlefont 矿体重建与储量估算}和{\modeltitlefont 模型检验与结果分析}两个子问题。
+\modeltitle{问题一：矿体重建与储量估算}
+根据钻孔数据，对矿体边界、厚度、密度和品位进行{\modeltitlefont 空间插值}，重建各深度的闭合截面。利用{\modeltitlefont 格林公式、复化梯形和辛普森公式}计算截面积与体积，再结合密度和品位估算{\modeltitlefont 矿石量及金属量}。
 
-\modeltitle{子问题一：矿体重建与储量估算}
-本问题的本质是{\modeltitlefont 由离散钻孔推断连续矿体，并通过空间积分估算储量}。首先，关联钻孔、岩性与化验数据，根据各岩层的镍品位和层位关系确定研究矿层，提取顶板高程、厚度、密度及镍品位。随后，利用径向基函数插值构造顶板与厚度函数，在钻孔凸包范围内确定矿体的顶、底板及各高程的闭合截面。利用格林公式计算截面积，再分别采用复化梯形公式和复化辛普森公式沿高程积分，得到矿体体积。进一步建立三维密度与品位函数，在矿体内对密度及密度与品位的乘积积分，分别求得{\modeltitlefont 矿石质量与镍金属量}。
+\modeltitle{问题二：储量不确定性分析与结果检验}
+针对边界、厚度和品位缺失及测量误差，进行{\modeltitlefont 数据补全和蒙特卡洛模拟}，估计储量的{\modeltitlefont 均值、标准差及置信区间}。加密勘探间距、截面网格和积分步长，区分{\modeltitlefont 插值、截面积和深度积分误差}，分析{\modeltitlefont 收敛阶}。比较{\modeltitlefont 不同插值方法、误差模型和模拟次数}下的结果，讨论{\modeltitlefont 外推、非物理振荡及地质约束}对储量风险的影响。
 
-\modeltitle{子问题二：模型检验与结果分析}
-本问题的本质是{\modeltitlefont 判断储量估计有多可靠，并识别影响结果的主要因素}。首先，按钻孔分组交叉验证，比较预测值与观测值，以评估插值精度，并为输入误差情景提供依据。对缺失品位和未钻穿孔厚度进行补全后，利用蒙特卡洛模拟反复扰动输入、重建矿体并计算储量，获得均值、标准差及{\modeltitlefont 不确定性区间}。随后，分别加密截面网格、减小积分步长，检查积分精度与收敛性，并比较两种插值方法下的储量结果，检验{\modeltitlefont 模型稳定性}。钻孔间距、误差模型及模拟次数的影响在结果部分作补充对比。
-
-\Needspace{12\baselineskip}
-\subsection{矿体重建与储量估算}
-本节先根据钻孔数据确定研究矿层，重建矿体的{\modeltitlefont 顶、底板及空间范围}，再通过截面积分计算体积，最后结合密度与品位的空间变化估算{\modeltitlefont 矿石质量和镍金属量}。
-
+\subsection{问题一：矿体重建与储量估算}
 \modeltitle{钻孔处矿体顶板高程与厚度的确定}
 \noindent
 \begin{minipage}[t]{0.37\linewidth}
@@ -253,7 +270,7 @@ $\mathbf K=\mathbf L\mathbf L^{\mathsf T}$，依次求解 $\mathbf L\mathbf y=\m
 
 \begin{samepage}
 \modeltitle{矿体重建与闭合截面边界的确定}
-以孔口平面坐标的凸包 $D$ 限定估算范围，其边界仅用于截断外推，不代表矿体的天然侧界。
+以孔口平面坐标的凸包 $D$ 为估算范围。
 底板高程为
 $B(\boldsymbol p)=T(\boldsymbol p)-\max\{H(\boldsymbol p),0\}$。
 顶、底板之间的区域构成三维矿体。在任意高程 $z$ 处，记截面的闭合边界曲线共有 $m_z$ 条，第 $i$ 条为 $\Gamma_{z,i}$，则
@@ -332,7 +349,7 @@ $\ell_h,\ell_v>0$，对矿体内任一点 $\boldsymbol q=(x,y,z)$，建立三维
 \end{aligned}
 \end{equation}
 其中 $(x_j,y_j,z_j)$ 为样点 $\boldsymbol q_j$ 的坐标。两类属性分别求解系数，
-各模型的尺度由第2.3节的分组交叉验证选取。缺失品位不影响相应密度样点的使用。
+各模型的尺度由第\ref{sec:validation}节的分组交叉验证选取。缺失品位不影响相应密度样点的使用。
 
 \begin{samepage}
 \modeltitle{矿石量与镍金属量的估算}
@@ -345,79 +362,92 @@ $\rho g$ 求和，再沿高程用上述两种公式积分，得到矿石量 $M$ 
 \end{equation}
 \end{samepage}
 
-\subsection{模型检验与结果分析}
+\subsection{问题二：储量不确定性分析与结果检验}
 \label{sec:validation}
-\modeltitle{五折交叉验证}
-按钻孔进行五折交叉验证，轮流以四折训练、一折验证，仅用训练集选取尺度参数。顶板、厚度、密度和品位的预测误差统一以均方根误差衡量：
-\begin{equation}
-  \mathrm{RMSE}=\sqrt{\frac{1}{m}\sum_{i=1}^{m}(\widehat F_i-F_i)^2},
-\end{equation}
-其中，$F_i$、$\widehat F_i$ 为观测值与验证预测值，$m$ 为有效样本数，补全值不参与评分。残差标准差用于模拟扰动，不等同于测量误差。
-
-\modeltitle{缺失数据补全}
-28个缺失品位区间优先按同孔同层的上下相邻样本线性插值：
+\modeltitle{缺失数据与误差处理}
+以钻孔凸包限定矿体侧界。28个缺失品位区间优先用同孔同层相邻样本线性插值：
 \begin{equation}
   \widehat g(d)=g_1+\frac{d-d_1}{d_2-d_1}(g_2-g_1),\qquad d_1<d<d_2,
 \end{equation}
-其中，$d,d_1,d_2$ 为缺失区间及上下样本的中点埋深，$g_1,g_2$ 为对应品位。仅单侧有样本时取同孔同层最近值；同孔同层无样本时取该岩层全部原始有效品位的均值。
+其中，$d,d_1,d_2$ 为样本中点埋深，$g_1,g_2$ 为相邻品位。仅有单侧样本时取最近值；同孔同层无样本时取该层有效品位均值。
 
-10个未钻穿孔以已揭露厚度为下界补全：
+10个未钻穿孔以已揭露厚度为下界：
 \begin{equation}
   \widehat H_i=\max\{D_i-a_i,\ H_{\mathrm{RBF}}(\boldsymbol p_i)\},
 \end{equation}
-其中，$D_i,a_i$ 为终孔深度和顶板埋深，$H_{\mathrm{RBF}}$ 为完整钻孔拟合的厚度预测函数。
+其中，$D_i$ 为终孔深度，$a_i$ 为顶板埋深，$H_{\mathrm{RBF}}$ 为完整钻孔拟合的厚度。
 
-\modeltitle{储量不确定性分析}
-对顶板、厚度、密度和品位施加蒙特卡洛扰动：
+用交叉验证和遮蔽试验的残差标准差设置预测与补全误差的扰动幅度。
+
+\modeltitle{蒙特卡洛储量估计}
+对顶板高程、厚度、密度和品位独立扰动：
 \begin{equation}
   X^{(k)}=\widehat X+\sigma_X\varepsilon_X^{(k)},\qquad
   \varepsilon_X^{(k)}\sim N(0,1).
 \end{equation}
-其中，$\widehat X$ 为观测值或补全值，$\sigma_X$ 分别取交叉验证残差、遮蔽样本补全残差的标准差。厚度低于下界、密度非正或品位超出 $[0,1]$ 时重抽。每次重建并积分，统计储量均值、标准差及以 $2.5\%$、$97.5\%$ 分位数为端点的95\%不确定性区间。
+$\widehat X$ 为观测或补全值，$\sigma_X$ 为误差标准差。厚度低于下界、密度非正或品位超出 $[0,1]$ 时重抽。
 
-\modeltitle{计算精度与稳定性检验}
-固定矿体模型，分别加密截面网格、减小积分步长，对比梯形与辛普森积分以检验精度及收敛性；统一估算范围和积分设置，对比 RBF 与反距离加权插值（IDW）的储量以评价稳定性。
+重复重建并积分 $N$ 次，对 $R\in\{V,M,Q\}$ 计算均值和标准差：
+\begin{equation}
+  \overline R=\frac{1}{N}\sum_{k=1}^{N}R^{(k)},\qquad
+  s_R=\sqrt{\frac{\sum_{k=1}^{N}(R^{(k)}-\overline R)^2}{N-1}}.
+\end{equation}
+95\%不确定性区间取样本的2.5\%和97.5\%分位数：
+\begin{equation}
+  I_{0.95}(R)=\left[\widehat q_R(0.025),\ \widehat q_R(0.975)\right],
+\end{equation}
+其中，$\widehat q_R(p)$ 为排序样本经线性插值得到的 $p$ 分位数。
+
+\modeltitle{误差分离与收敛性分析}
+用交叉验证的均方根误差衡量插值精度，其中 $F_i$、$\widehat F_i$ 分别为观测值和预测值：
+\begin{equation}
+  \mathrm{RMSE}=\sqrt{\frac{1}{m}\sum_{i=1}^{m}(\widehat F_i-F_i)^2}.
+\end{equation}
+固定插值模型，分别减半截面网格间距和高程步长，检验截面与深度积分误差。三级步长下的体积或储量记为 $R_1,R_2,R_3$，表观收敛阶为
+\begin{equation}
+  p=\log_2\left|\frac{R_1-R_2}{R_2-R_3}\right|.
+\end{equation}
+
+\modeltitle{结果稳定性与风险分析}
+改变插值方法、误差模型或模拟次数，以相对变化衡量结果稳定性：
+\begin{equation}
+  \eta=\frac{|R-R_0|}{|R_0|},
+\end{equation}
+其中，$R_0$ 为基准结果，$R$ 为调整后的结果。同时比较区间端点，检查外推及负密度、负品位等非物理预测。
 
 \firstlevel{3、程序设计和实现}
 
-本文采用 orebit-datasets 的镍钴红土矿合成数据，包含350个钻孔、1,372条岩性记录和8,896条化验记录，各表按钻孔编号及深度区间关联。
+采用 orebit-datasets 合成数据中的350个钻孔，选取 LIM 和 SAP 层，经缺失值补全和高斯 RBF 插值后计算储量，流程见算法\ref{alg:reserves}。
 
 \setcounter{section}{3}
-\setcounter{subsection}{0}保留 LIM 与 SAP 层数据，按第2.3节完成参数选择与缺失值补全，通过{\modeltitlefont 高斯 RBF 插值}重建矿体及属性场，再对水平截面积分计算储量。具体流程见算法\ref{alg:reserves}，该算法也用于后续重复模拟。
+\setcounter{subsection}{0}
 
 \begin{breakablealgorithm}{矿体重建与储量估算}{alg:reserves}
 \begingroup
 \fontsize{10.5bp}{15bp}\selectfont
 \begin{algorithmic}[1]
-\Require 处理后的钻孔数据 $\mathcal D$，RBF 尺度参数，水平网格间距 $h$，高程步长 $\Delta z$
-\Ensure 矿体体积 $V$、矿石质量 $M$、镍金属量 $Q$ 及截面边界
-\State 计算钻孔平面坐标的凸包 $D$
-\State 由孔口高程与矿层埋深计算顶板高程、矿体厚度
-\State 求解全局高斯 RBF 插值方程，建立 $T(x,y)$ 和 $H(x,y)$
-\State 令 $B(x,y)\gets T(x,y)-\max\{H(x,y),0\}$
-\State 将样品定位于区间中点，镍品位百分数除以100
-\State 建立三维全局高斯 RBF 函数 $\rho(x,y,z)$ 和 $g(x,y,z)$
-\State 根据顶、底板确定高程积分区间，等距划分为偶数段
+\Require 处理后的钻孔数据、RBF 参数、网格间距 $h$ 和高程步长 $\Delta z$
+\Ensure 矿体体积 $V$、矿石质量 $M$、镍金属量 $Q$
+\State 计算钻孔凸包 $D$，用 RBF 插值建立顶板 $T$、厚度 $H$、密度 $\rho$ 和品位 $g$
+\State 令底板 $B\gets T-\max\{H,0\}$，将高程积分区间等分为偶数段
 \For{每个高程节点 $z_j$}
-  \State 提取 $D_{z_j}=\{(x,y)\in D:B(x,y)\le z_j\le T(x,y)\}$
-  \State 按外环逆时针、内环顺时针排列边界，用格林公式计算面积 $A_j$
-  \State 划分水平网格，计算各网格与 $D_{z_j}$ 的相交面积 $w_{rj}$
-  \State 在网格中心计算 $\rho_{rj}$、$g_{rj}$
-  \State $m_j\gets\sum_r w_{rj}\rho_{rj}$，$q_j\gets\sum_r w_{rj}\rho_{rj}g_{rj}$
+  \State 提取截面 $D_{z_j}=\{(x,y)\in D:B(x,y)\le z_j\le T(x,y)\}$
+  \State 用格林公式计算截面积 $A_j$，求各网格与截面的相交面积 $w_{rj}$
+  \State 在网格中心计算 $\rho_{rj}$、$g_{rj}$，得 $m_j=\sum_r w_{rj}\rho_{rj}$、$q_j=\sum_r w_{rj}\rho_{rj}g_{rj}$
 \EndFor
-\State 分别用复化梯形和复化辛普森公式沿高程积分 $A_j,m_j,q_j$
-\State \Return 两种积分方法对应的 $(V,M,Q)$ 及截面边界
+\State 分别用复化梯形、辛普森公式沿高程积分 $A_j,m_j,q_j$
+\State \Return 两种积分方法对应的 $(V,M,Q)$
 \end{algorithmic}
 \endgroup
 \end{breakablealgorithm}
 
 
-\needspace{8\baselineskip}
+\Needspace{4\baselineskip}
 \firstlevel{4、结果分析和检验}
 
 \setcounter{section}{4}
 \setcounter{subsection}{0}
-\subsection{矿体形态与储量估算结果}
+\subsection{问题一：矿体重建与储量估算}
 
 \begingroup
 \newcommand{\orefigure}[4]{%
@@ -426,40 +456,81 @@ $\rho g$ 求和，再沿高程用上述两种公式积分，得到矿石量 $M$ 
   \fontsize{10.5bp}{14bp}\selectfont
   \refstepcounter{figure}\label{#3}图\thefigure\quad #4\par
   \end{minipage}\par\addvspace{5bp}}
-在钻孔凸包内，以 $10\,\mathrm{m}$ 为水平网格间距、$1\,\mathrm{m}$ 为高程步长重建 LIM 和 SAP 两层组成的矿体。截面积非零的最低和最高采样高程分别为 $196\,\mathrm{m}$ 和 $394\,\mathrm{m}$。如图\ref{fig:ore-horizontal}所示，随高程从 $240\,\mathrm{m}$ 升至 $330\,\mathrm{m}$，矿体截面的主体由东北部向西南部转移。
+取水平网格间距 $10\,\mathrm{m}$、高程步长 $1\,\mathrm{m}$，计算 LIM 和 SAP 两层的矿体储量。顶板高程与厚度的 RBF 插值结果见图\ref{fig:ore-top-surface}和图\ref{fig:ore-thickness-surface}。
 
-\orefigure{0.96}{02_矿体水平截面.pdf}{fig:ore-horizontal}{不同高程的矿体水平截面及最大截面内的钻孔分布}
-
-由图\ref{fig:ore-peaks}可见，截面积在 $274\,\mathrm{m}$ 处达到最大值 $22.81$ 万 $\mathrm{m}^2$，单位高程的镍金属量在 $273\,\mathrm{m}$ 处达到最大值 $5503.29\,\mathrm{t/m}$。两个峰值仅相差一个积分步长。截面积相近的矿层，其密度和镍品位仍有差异，因此两项指标的峰值高程不完全重合。
-
-\orefigure{0.96}{04_截面积与镍金属量.pdf}{fig:ore-peaks}{矿体截面积与单位高程镍金属量随高程的变化}
+\par\addvspace{4bp}\noindent
+\begin{minipage}{\linewidth}
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{01a_顶板高程三维曲面.png}\par
+    \fontsize{10.5bp}{14bp}\selectfont
+    \refstepcounter{figure}\label{fig:ore-top-surface}图\thefigure\quad 顶板高程的高斯 RBF 插值曲面\par
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{01b_矿体厚度三维曲面.png}\par
+    \fontsize{10.5bp}{14bp}\selectfont
+    \refstepcounter{figure}\label{fig:ore-thickness-surface}图\thefigure\quad 矿体厚度的高斯 RBF 插值曲面\par
+  \end{minipage}
+\end{minipage}\par\addvspace{5bp}
 
 \newcommand{\oretable}[2]{%
   \par\addvspace{5bp}\noindent\begin{minipage}{\linewidth}
   \centering\fontsize{10.5bp}{15bp}\selectfont
   \refstepcounter{table}表\thetable\quad #1\par\nobreak
   \vspace{3bp}#2\par\end{minipage}\par\addvspace{5bp}}
-\oretable{不同插值与积分方法下的矿体储量估算结果}{
-\begin{tabular}{ccrrrr}
+\oretable{RBF 插值下不同积分方法的储量估算结果}{
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccrrrr@{}}
 \hline
 插值方法 & 积分公式 & 体积（万$\mathrm{m}^3$） & 矿石量（万t） & 镍金属量（t） & 平均品位（\%）\\
 \hline
 RBF & 复化梯形 & 2681.63 & 4226.17 & 641584 & 1.5181\\
 RBF & 复化辛普森 & 2681.58 & 4225.06 & 641299 & 1.5178\\
-IDW & 复化辛普森 & 2836.37 & 4481.63 & 688367 & 1.5360\\
 \hline
-\end{tabular}}
+\end{tabular*}}
 
 以 RBF 插值和复化辛普森积分为基准，估得{\modeltitlefont 矿石量4225.06万t，镍金属量64.13万t}。仅改用复化梯形公式，镍金属量增加约285\,t，增幅为 $0.044\%$。
 
-仅将 RBF 改为反距离平方加权插值（IDW），体积、矿石量和镍金属量分别增加 $5.77\%$、$6.07\%$ 和 $7.34\%$。平均品位提高约 $0.0182$ 个百分点，使镍金属量的增幅超过矿石量。本组试验中，{\modeltitlefont 储量对插值方法更敏感}，但仅凭总量无法判断哪种方法更准确。
 
-\subsection{插值精度与缺失值补全检验}
+\subsection{问题二：储量不确定性分析与结果检验}
+\modeltitle{缺失数据与误差处理}
+补全28个品位区间和10个未钻穿孔厚度。随机遮蔽10\%的有效数据后，厚度补全误差标准差为3.42 m；线性插值、同孔同层最近值和同层均值补全品位的误差标准差分别为0.1918、0.2368和0.2016个百分点，作为补全扰动的依据。
 
-按钻孔进行五折交叉验证，误差取预测值与观测值之差，品位误差以百分点计。
+\modeltitle{蒙特卡洛储量估计}
+取水平网格间距20 m、高程步长2 m，独立扰动顶板高程、厚度、密度和品位，重复计算100次，结果如下。
+
+\oretable{100次蒙特卡洛模拟的储量统计结果}{
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\hline
+估算指标 & 均值 & 标准差 & 变异系数 & 95\%不确定性区间\\
+\hline
+体积（万$\mathrm{m}^3$） & 2717.67 & 59.77 & 2.20\% & $[2611.50,\,2829.45]$\\
+矿石量（万t） & 4283.69 & 95.03 & 2.22\% & $[4116.19,\,4463.29]$\\
+镍金属量（万t） & 63.98 & 1.45 & 2.27\% & $[61.46,\,66.73]$\\
+\hline
+\end{tabular*}}
+
+镍金属量均值为63.98万t，标准差为1.45万t，95\%不确定性区间为61.46～66.73万t。图\ref{fig:ore-mc}给出模拟分布及累计统计量。
+
+\par\addvspace{4bp}\noindent
+\begin{minipage}{\linewidth}
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering\includegraphics[width=\linewidth]{06a_镍金属量模拟分布.png}\par
+    {\fontsize{10.5bp}{14bp}\selectfont（a）镍金属量分布\par}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering\includegraphics[width=\linewidth]{06b_模拟次数与区间稳定性.png}\par
+    {\fontsize{10.5bp}{14bp}\selectfont（b）累计均值与分位区间\par}
+  \end{minipage}\par\vspace{3bp}
+  {\centering\fontsize{10.5bp}{14bp}\selectfont
+  \refstepcounter{figure}\label{fig:ore-mc}图\thefigure\quad 镍金属量的蒙特卡洛模拟结果\par}
+\end{minipage}\par\addvspace{5bp}
+
+\modeltitle{误差分离与收敛性分析}
+按钻孔进行五折交叉验证，结果如下。品位误差以百分点计。
 
 \oretable{按钻孔分组的五折交叉验证结果}{
-\begin{tabular}{lrrr}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \hline
 预测变量 & 均方根误差 & 平均误差 & 误差标准差\\
 \hline
@@ -468,40 +539,14 @@ IDW & 复化辛普森 & 2836.37 & 4481.63 & 688367 & 1.5360\\
 矿石密度（$\mathrm{t/m^3}$） & 0.1276 & $-0.0050$ & 0.1275\\
 镍品位（百分点） & 0.4173 & 0.0005 & 0.4173\\
 \hline
-\end{tabular}}
+\end{tabular*}}
 
-顶板高程平均偏高 $1.37\,\mathrm{m}$，厚度平均偏大 $0.21\,\mathrm{m}$。品位误差正负相抵后均值接近零，但均方根误差仍达 $0.4173$ 个百分点，局部预测偏差较大。
+顶板高程和厚度的均方根误差分别为8.74 m和3.59 m。品位平均误差接近零，但均方根误差为0.4173个百分点，局部偏差仍较大。
 
-有效品位和完整厚度各随机遮蔽 $10\%$ 后，厚度补全误差标准差为 $3.42\,\mathrm{m}$。线性插值、同孔同层最近值和同层均值补全品位的误差标准差依次为 $0.1918$、$0.2368$ 和 $0.2016$ 个百分点。三者所用邻近样本条件不同，无法直接比较精度。
-
-\subsection{储量不确定性分析}
-
-取 $h=20\,\mathrm{m}$、$\Delta z=2\,\mathrm{m}$，独立扰动四项输入，每次重建矿体并用辛普森公式积分。取第 $2.5\%$ 和第 $97.5\%$ 分位数为区间端点。
-
-\oretable{100次蒙特卡洛模拟的储量统计结果}{
-\begin{tabular}{lrrrr}
-\hline
-估算指标 & 均值 & 标准差 & 变异系数 & 95\%不确定性区间\\
-\hline
-体积（万$\mathrm{m}^3$） & 2717.67 & 59.77 & 2.20\% & $[2611.50,\,2829.45]$\\
-矿石量（万t） & 4283.69 & 95.03 & 2.22\% & $[4116.19,\,4463.29]$\\
-镍金属量（万t） & 63.98 & 1.45 & 2.27\% & $[61.46,\,66.73]$\\
-\hline
-\end{tabular}}
-
-\needspace{13\baselineskip}
-同一网格和步长下，未扰动的镍金属量为64.22万t。如图\ref{fig:ore-mc}所示，前25次、前50次和全部100次模拟的均值依次为64.17、64.03和63.98万t。样本由50次增至100次时，均值仅变化约0.05万t，区间上限却由65.96万t升至66.73万t，尾部分位数仍有明显波动。
-
-\orefigure{0.96}{06_镍金属量模拟分布.pdf}{fig:ore-mc}{镍金属量的模拟值、累计均值与95\%分位区间}
-
-{\modeltitlefont 100次模拟均出现局部负品位，其中1次还出现负密度}。约束输入取值仍无法保证全局 RBF 插值处处非负。表中保留了越界预测，区间仅反映独立扰动情景下的模拟结果，不能直接作为真实储量的置信区间。
-
-\subsection{网格加密与积分收敛性检验}
-
-分别固定高程步长和水平网格间距，将另一方向的步长连续减半。记同一积分公式在三级步长下的体积为 $V_1,V_2,V_3$，按 $p=\log_2\left|(V_1-V_2)/(V_2-V_3)\right|$ 估计表观收敛阶。
+水平加密取 $h=20,10,5\,\mathrm{m}$，固定 $\Delta z=0.5\,\mathrm{m}$；高程加密取 $\Delta z=2,1,0.5\,\mathrm{m}$，固定 $h=5\,\mathrm{m}$。以体积计算表观收敛阶。
 
 \oretable{网格与高程步长加密前后的体积差及表观收敛阶}{
-\begin{tabular}{ccrrr}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccrrr@{}}
 \hline
 加密方向 & 积分公式 & $V_1-V_2$（$\mathrm{m}^3$） & $V_2-V_3$（$\mathrm{m}^3$） & $p$\\
 \hline
@@ -510,12 +555,15 @@ IDW & 复化辛普森 & 2836.37 & 4481.63 & 688367 & 1.5360\\
 高程 & 复化梯形 & $-2161.28$ & $-1429.38$ & 0.60\\
 高程 & 复化辛普森 & $869.63$ & $-2448.98$ & $-1.49$\\
 \hline
-\end{tabular}}
+\end{tabular*}}
+
+水平加密后的体积差缩小；高程加密时，辛普森结果的体积差变号且增大，尚未呈现四阶收敛。
+
+\modeltitle{结果稳定性与风险分析}
+模拟由50次增至100次，镍金属量均值从64.03降至63.98万t，相对变化约0.076\%；区间上限却由65.96升至66.73万t，说明均值较稳定，区间端点仍有波动。
+
+100次模拟均出现局部负品位，其中1次出现负密度。这些预测均计入统计结果。
 \endgroup
-
-固定 $\Delta z=0.5\,\mathrm{m}$，将 $h$ 从20\,m依次减至10\,m和5\,m，两种公式的相邻体积差均缩小。固定 $h=5\,\mathrm{m}$，将 $\Delta z$ 从2\,m依次减至1\,m和0.5\,m，辛普森积分的体积差变号且绝对值增大，表观阶为负。各组相邻体积差虽均小于基准体积的 $0.012\%$，但现有数据尚不能验证辛普森公式的理论四阶精度。
-
-加密计算网格并未改变钻孔间距。由于缺少钻孔间距和误差模型的对照试验，尚无法量化这两个因素对储量估算的影响。
 
 \needspace{8\baselineskip}
 \firstlevel{5、模型的评价}
@@ -525,18 +573,18 @@ IDW & 复化辛普森 & 2836.37 & 4481.63 & 688367 & 1.5360\\
 \begin{itemize}
   \setlength{\itemsep}{3bp}
   \setlength{\parsep}{0pt}
-  \item 在矿体重建过程中，分别对顶板高程和矿体厚度进行插值，由二者确定底板位置。这样既能反映矿体顶板的起伏，又能描述不同钻孔之间矿层的厚度变化。
-  \item 在储量估算过程中，利用各采样区间的密度和镍品位建立三维属性场，逐层累加矿石质量和镍金属量，使密度和品位随空间位置的变化体现在储量估算中。
-  \item 在模型检验过程中，将同一钻孔的全部样本划入同一折，避免同孔样本同时参与训练和验证。通过分别更换积分公式和插值方法，发现镍金属量的相对变化分别为 $0.044\%$ 和 $7.34\%$，为优先改进空间插值模型提供了依据。
+  \item 分别插值顶板高程与矿体厚度，确定底板位置，兼顾矿体起伏与厚度变化。
+  \item 构建密度与品位三维属性场，逐层累加矿石及镍金属质量，体现空间差异。
+  \item 按钻孔分组交叉验证，评价插值精度；通过网格与积分步长加密检验数值稳定性。
 \end{itemize}
 
 \subsection{模型的缺点}
 \begin{itemize}
   \setlength{\itemsep}{3bp}
   \setlength{\parsep}{0pt}
-  \item 模型以钻孔凸包限定估算范围，难以刻画矿体边缘的局部凹陷及矿层逐渐变薄直至消失的部位。可结合边缘钻孔的见矿情况和地质剖面，进一步约束矿体边界。
-  \item 全局径向基函数插值未能保证密度和品位满足物理取值范围，100次模拟均出现局部负品位。可对密度和品位采用带取值约束的插值方法，并比较施加约束前后的预测误差及镍金属量。
-  \item 蒙特卡洛模拟采用独立扰动，忽略了相邻位置误差的空间相关性，且100次模拟所得区间端点仍有明显波动。可根据交叉验证残差估计空间相关性，生成相关扰动，并逐步增加模拟次数，检验区间端点的稳定性。
+  \item 钻孔凸包难以刻画矿体边缘凹陷及尖灭，可结合边缘钻孔与地质剖面修正边界。
+  \item 插值缺乏物理取值约束，模拟中出现局部负品位，需引入约束并评估其影响。
+  \item 独立扰动忽略误差空间相关性，且模拟次数不足，需采用相关扰动并增加模拟次数，检验区间稳定性。
 \end{itemize}
 
 
@@ -567,7 +615,7 @@ IDW & 复化辛普森 & 2836.37 & 4481.63 & 688367 & 1.5360\\
 \setcounter{section}{2}
 \setcounter{subsection}{0}
 \subsection{问题分析}
-河流断面的水深和流速随位置变化，离散观测不能直接给出整个断面的流量。同时，测量误差、近岸与近底盲区以及不同日期的河床变化，会影响流量计算与水位预测。因此，将研究任务归纳为{\modeltitlefont 断面重构与流量计算}、{\modeltitlefont 不确定性分析与布点比较}和{\modeltitlefont 水位---流量关系拟合}三个子问题。
+针对离散观测及测量误差、盲区和河床变化的影响，研究分为{\modeltitlefont 断面重构与流量计算}、{\modeltitlefont 不确定性分析与布点比较}和{\modeltitlefont 水位---流量关系拟合}三个子问题。
 
 \modeltitle{子问题一：断面重构与流量计算}
 本问题的本质是{\modeltitlefont 由离散水深和流速观测构造连续断面，并累加各局部区域的过水量}。对于垂线平均流速数据，分别插值水深与平均流速，建立一维流速面积模型；对于 ADCP 数据，先恢复测量轨迹并确定断面法向，再重构二维法向流速场。采用复化梯形、复化辛普森、高斯求积和样条积分计算流量，通过统一参考算例检验误差与收敛阶。
@@ -576,219 +624,278 @@ IDW & 复化辛普森 & 2836.37 & 4481.63 & 688367 & 1.5360\\
 本问题的本质是{\modeltitlefont 判断测量误差如何传递到流量，并在有限测点下提高估计精度}。对流速、水深与坐标设置明确的误差情景，反复重建断面并积分，获得流量的均值、标准差和不确定性区间。在相同测点数与参考断面下，比较等间距、深水区加密、近岸加密、分层随机与自适应布点，分析测点分配对重构误差和流量误差的影响。
 
 \modeltitle{子问题三：水位---流量关系拟合}
-本问题的本质是{\modeltitlefont 利用历史测次建立从水位到流量的映射，并评价新测次的预测可靠性}。先核查水位尺基准和断面条件，必要时分期建模，再比较线性、幂函数、多项式和样条模型。按时间划分训练与验证数据，分析预测误差、残差趋势及预测区间，避免将超出观测水位范围的预测视为已验证结论。
+本问题的本质是{\modeltitlefont 利用历史测次建立从水位到流量的映射，并评价新测次的预测可靠性}。比较线性、幂函数、多项式和样条模型，按时间划分训练与验证数据，分析预测误差、残差趋势、预测区间及外推结果。
 
 \subsection{断面重构与流量计算}
-\modeltitle{断面坐标与建模简化}
-以断面左岸为横向坐标原点，$x$ 沿断面指向右岸，$z$ 自水面竖直向下，河宽为 $B$，水深函数为 $h(x)$。假设{\modeltitlefont 单次选用航次内水位与平均流态近似稳定}，从而可将沿航迹依次采集的观测视为同一时刻的断面样本。将测量轨迹投影到代表性直线断面，忽略较小的沿河向偏移；若航迹偏离明显，则不纳入该简化模型。不同日期分别重建，不假定河床多年不变。
+\modeltitle{一维流速面积模型}
+\par\addvspace{11.3bp}
+\noindent
+\begin{minipage}[c]{0.44\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{河流断面与微元示意图.pdf}\par
+  {\fontsize{10.5bp}{14bp}\selectfont\refstepcounter{figure}\label{fig:river-element}图\thefigure\quad 断面与流量微元示意图\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.53\linewidth}
+  \setlength{\parindent}{2em}
+  对于仅有垂线平均流速的资料，采用一维流速面积模型。如图\ref{fig:river-element}所示，以左岸 $O$ 为横坐标原点，记河宽为 $B$。测点数据为
+  \[
+    (x_i,h_i,\overline v_i),\quad i=0,\ldots,m,
+  \]
+  其中 $h_i$ 为水深，$\overline v_i$ 为垂线平均流速。图中窄条宽度为 $\mathrm dx$，水深为 $h(x)$，平均流速为 $\overline v(x)$。选用岸端完整的断面，使 $x_0=0$、$x_m=B$，两岸水深为零。
+\end{minipage}
+\par\addvspace{6bp}
 
-\modeltitle{一维水深与平均流速插值}
-设人工测点为 $(x_i,h_i,\overline v_i)$，按横向距离排序。分别采用分段线性插值和三次样条构造 $h(x)$、$\overline v(x)$，在相同测点和边界条件下比较。分段线性插值的一般形式为
+假设单次测量期间水位与平均流态近似稳定，并将平均流速视为穿过断面的法向速度。在相邻测点之间分别对水深和平均流速作分段线性插值，得到
 \begin{equation}
-  F(x)=F_i+\frac{x-x_i}{x_{i+1}-x_i}(F_{i+1}-F_i),
-  \qquad x_i\le x\le x_{i+1},\quad F\in\{h,\overline v\}.
+  \left\{
+  \begin{aligned}
+    h(x)&=h_i+\frac{h_{i+1}-h_i}{x_{i+1}-x_i}(x-x_i),\\
+    \overline v(x)&=\overline v_i+
+        \frac{\overline v_{i+1}-\overline v_i}{x_{i+1}-x_i}(x-x_i),
+  \end{aligned}
+  \right.
+  \qquad x_i\le x\le x_{i+1}.
 \end{equation}
-三次样条在各区间取三次多项式，并保持函数、一阶及二阶导数连续；基准计算采用自然边界条件。已确认的岸边取 $h=0$，局部流量随之为零，不将缺失岸边位置随意补为实测点。若水深样条出现负值，则改用非负的分段线性水深模型，并记录模型切换。单位宽度流量与断面总流量分别为
+上述函数在各测点处等于观测值，并给出测点之间的水深和平均流速。宽度为 $\mathrm dx$ 的竖条面积为 $h(x)\,\mathrm dx$，其流量为
+$\mathrm dQ=h(x)\overline v(x)\,\mathrm dx$。沿河宽累加，得到总流量
+\begin{equation}\label{eq:river-flux-model}
+  Q=\int_0^B h(x)\overline v(x)\,\mathrm dx
+   =\sum_{i=0}^{m-1}\int_{x_i}^{x_{i+1}}h(x)\overline v(x)\,\mathrm dx .
+\end{equation}
+由于每段被积函数为二次多项式，记 $d_i=x_{i+1}-x_i$，代入并积分可得
 \begin{equation}
-  q(x)=h(x)\overline v(x),\qquad
-  Q=\int_0^B q(x)\,\mathrm dx .
+  Q=\sum_{i=0}^{m-1}\frac{d_i}{6}
+  \left[2h_i\overline v_i+h_i\overline v_{i+1}
+       +h_{i+1}\overline v_i+2h_{i+1}\overline v_{i+1}\right].
 \end{equation}
-其中 $Q$ 的单位为 $\mathrm{m^3/s}$。人工测得的平均流速按其代表穿过断面的速度使用，这一近似适用于测线与主流方向接近垂直的情形。
+$Q$ 的单位为 $\mathrm{m^3/s}$。该式给出分段线性模型的精确积分值，可用于核对数值求积结果。
 
-\modeltitle{ADCP 轨迹恢复与法向流速}
-ADCP 的采样序号不是等距横坐标。设第 $j$ 个采样时段长度为 $\Delta t_j$，对应东、北向船速为 $\boldsymbol b_j$，采用时段内船速近似恒定的离散运动模型
-\begin{equation}
-  \boldsymbol r_j=\boldsymbol r_{j-1}+\boldsymbol b_j\Delta t_j,
-  \qquad x_j=(\boldsymbol r_j-\boldsymbol r_0)\cdot\boldsymbol e_x .
-\end{equation}
-其中 $\boldsymbol e_x$ 为航迹拟合得到的断面方向单位向量，方向统一为左岸指向右岸；平移原点时计入已记录的岸边未测距离。取水平单位法向量 $\boldsymbol n=(n_E,n_N)$ 指向主流方向，将已作船体运动补偿的东、北向水流速度投影为
-\begin{equation}
-  v_n(x_j,z_k)=u_{jk}n_E+v_{jk}n_N .
-\end{equation}
-这里使用地理坐标系下的水流分量，不将水平速度大小代替法向速度，也不对已补偿的水流速度重复叠加船速。保留通过质量筛选的水层单元，分别重建各航次，再比较同一测次的重复航次结果。
+\modeltitle{基于二维插值的流量计算模型}
+对于具有分层流速的资料，将测点记为 $(x_i,z_i,V_i)$，其中 $x_i$ 为横向位置，$z_i$ 为距水面的深度，$V_i$ 为穿过断面的流速。需要根据这些已知测点，估计断面其他位置的流速，再计算总流量。
 
-\modeltitle{二维流速场与盲区处理}
-对有效测点先采用散点三角剖分分片线性插值重构 $v_n(x,z)$，并以平滑样条作为对照。三角剖分只在有效观测覆盖域内插值。对水面、河底和岸边盲区单独设置补偿：基准情景将表层速度延拓为最上层有效速度，将近底速度线性衰减至河床处零值，岸边单位宽度流量线性衰减至零。上述延拓仅作为{\modeltitlefont 未测区域的模型假设}，通过更换延拓方式检验敏感性，不作为真实测量。
+% 补足正文与居中图文盒之间的间距，使相邻正文基线间距保持23.4bp。
+\par\addvspace{11.3bp}
+\noindent
+\begin{minipage}[c]{0.53\linewidth}
+  \setlength{\parindent}{2em}
+将相邻测点连接成互不重叠的三角形。以图\ref{fig:river-interpolation}中粗线三角形为例，三个顶点为 $P_i=(x_i,z_i)$，对应流速为 $V_i$（$i=1,2,3$）。在其内部建立线性函数：
+\begin{equation}
+  v(x,z)=a+bx+cz .
+\end{equation}
+代入顶点 $P_1,P_2,P_3$ 的已知数据，得到
+\begin{equation}
+  \left\{
+  \begin{aligned}
+    a+bx_1+cz_1&=V_1,\\
+    a+bx_2+cz_2&=V_2,\\
+    a+bx_3+cz_3&=V_3.
+  \end{aligned}
+  \right.
+\end{equation}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{二维线性插值示意图.pdf}\par
+  {\fontsize{10.5bp}{14bp}\selectfont\refstepcounter{figure}\label{fig:river-interpolation}图\thefigure\quad 二维线性插值示意图\par}
+\end{minipage}\par\smallskip
 
-为便于在规则区域积分，令 $\eta=z/h(x)$，将湿断面映射到 $0\le x\le B$、$0\le\eta\le1$，则
-\begin{equation}
-  Q=\int_0^B\int_0^1
-  v_n\bigl(x,\eta h(x)\bigr)h(x)\,\mathrm d\eta\,\mathrm dx .
-\end{equation}
-雅可比因子 $h(x)$ 不可省略；在水深为零的岸边，直接令被积函数为零。实测域积分和盲区补偿量分别报告，以区分观测与假设的贡献。
+解出 $a,b,c$ 后，代入图中空心点 $P(x,z)$ 的坐标，即可求得该点流速 $v(x,z)$。对各三角形分别求解，就得到整个观测区域的分片线性流速函数。
 
-\modeltitle{四种数值积分方法}
-对一般积分 $I=\int_a^b f(t)\,\mathrm dt$，令 $\Delta=(b-a)/n$、$f_i=f(a+i\Delta)$，$n$ 为正偶数。复化梯形与复化辛普森公式为
+水深 $h(x)$ 由分段线性插值得到。对流速 $v(x,z)$ 在整个断面上积分，得到总流量
 \begin{equation}
-\begin{aligned}
-  T_n&=\frac{\Delta}{2}\left(f_0+2\sum_{i=1}^{n-1}f_i+f_n\right),\\
-  S_n&=\frac{\Delta}{3}\left(f_0+4\sum_{i=1}^{n/2}f_{2i-1}
-                    +2\sum_{i=1}^{n/2-1}f_{2i}+f_n\right).
-\end{aligned}
+  Q=\iint_D v(x,z)\,\mathrm dx\,\mathrm dz
+   =\int_0^B\int_0^{h(x)}v(x,z)\,\mathrm dz\,\mathrm dx ,
 \end{equation}
-高斯求积在每个子区间 $[a_i,b_i]$ 上映射标准高斯---勒让德节点 $\xi_k$ 与权重 $w_k$，得到
-\begin{equation}
-  G=\sum_i\frac{b_i-a_i}{2}\sum_{k=1}^{r}w_k
-  f\!\left(\frac{a_i+b_i}{2}+\frac{b_i-a_i}{2}\xi_k\right).
-\end{equation}
-基准取每段 $r=3$。样条积分先用同一被积函数的节点值建立分段三次样条
-$s_i(t)=\sum_{k=0}^{3}a_{ik}(t-t_i)^k$，再逐段解析积分
-\begin{equation}
-  I_{\mathrm{sp}}=\sum_i\sum_{k=0}^{3}
-  \frac{a_{ik}}{k+1}(t_{i+1}-t_i)^{k+1}.
-\end{equation}
-对二维模型沿 $\eta$ 和 $x$ 逐次应用上述方法。比较积分算法时固定流速重构模型及盲区规则，避免把插值变化误判为积分算法的差异。
+其中 $D$ 为过水断面，$B$ 为河宽。
 
-\modeltitle{误差与收敛阶检验}
-设置光滑参考断面
-$h_*(x)=4H x(B-x)/B^2$，及法向流速
-$v_*(x,z)=U[1-z/h_*(x)]$，其中 $H,U,B>0$，岸边按极限处理。其解析流量为
+\modeltitle{流量计算误差与收敛阶比较}
+在相同断面和流速插值模型下，分别采用复化梯形公式、复化辛普森公式、高斯求积和样条积分计算流量。一维模型沿河宽积分，二维模型先沿水深、再沿河宽积分。
+
+以准确流量为 $Q_*$ 的参考算例检验四种方法。记积分步长为 $\Delta$ 时的结果为 $Q_\Delta$，逐次将步长减半，计算误差与收敛阶：
 \begin{equation}
-  Q_*=\frac{U}{2}\int_0^B h_*(x)\,\mathrm dx
-      =\frac{UHB}{3}.
+  E_\Delta=|Q_\Delta-Q_*|,\qquad
+  p_\Delta=\log_2\frac{E_\Delta}{E_{\Delta/2}}.
 \end{equation}
-由参考模型生成离散样本，可检验重构与积分的总误差；直接对解析被积函数求积，则检验积分误差。该多项式算例还用于校验公式的精确性；为估计渐近收敛阶，另以 $v_*(x,z)\exp(x/B)$ 构造非多项式算例，其解析流量为 $2UHB(3-\mathrm e)$。令
-\begin{equation}
-  E_{\Delta}=|Q_{\Delta}-Q_*|,\qquad
-  p_{\Delta}=\log_2\frac{E_{\Delta}}{E_{\Delta/2}},
-  \qquad E_{\mathrm{rel}}=\frac{|Q_{\Delta}-Q_*|}{|Q_*|}.
-\end{equation}
-在误差高于浮点舍入水平时估计收敛阶。实测资料以官方流量和重复航次作为对照，不将其当作绝对真值；分片插值的光滑性不足时，不预设积分方法一定达到理论阶数。
+其中 $E_\Delta$ 越小，计算越准确；$p_\Delta$ 表示步长减半时误差减小的速度。实测流量与报告值对照。
 
 \subsection{不确定性分析与布点比较}
-\modeltitle{测量误差的蒙特卡洛传播}
-对观测变量 $X\in\{x,h,v_n,\overline v\}$ 设置扰动
+\modeltitle{测量误差的蒙特卡洛模拟}
+对坐标、水深和流速加入正态随机扰动，模拟测量误差：
 \begin{equation}
-  X_i^{(k)}=X_i+\sigma_{X,i}\varepsilon_i^{(k)},
-  \qquad \varepsilon_i^{(k)}\sim N(0,1).
+  X_i^{(k)}=X_i+\sigma_{X,i}\varepsilon_i^{(k)},\qquad
+  \varepsilon_i^{(k)}\sim N(0,1),\quad X\in\{x,h,v_n,\overline v\}.
 \end{equation}
-基准情景假设不同变量的随机测量误差相互独立，再单独增加全断面共享的水深或速度偏差，检查系统误差影响。误差尺度优先依据仪器资料确定；缺乏依据时设置多档假定水平并明确标注，不将拟合残差或总流量不确定性直接当成各测点的仪器误差。
-
-每次扰动后按坐标重排测点并重建模型。对负水深及不符合岸边顺序的坐标重新抽样；法向速度允许为负，以保留可能的局部回流。ADCP 坐标扰动在同一垂线内保持一致，水深改变后保持水层的相对深度。由 $N$ 次模拟得到
+其中 $\sigma_{X,i}$ 为设定的误差标准差。每次扰动后重新插值并积分，由 $N$ 次流量结果计算均值和标准差：
 \begin{equation}
   \overline Q=\frac1N\sum_{k=1}^N Q_k,\qquad
   s_Q=\sqrt{\frac{1}{N-1}\sum_{k=1}^N(Q_k-\overline Q)^2}.
 \end{equation}
-取 $Q_k$ 的第 $2.5\%$ 与第 $97.5\%$ 分位数形成条件于误差模型的95\%不确定性区间。该区间描述输入误差传播，不等同于均值置信区间；均值区间可另按 $\overline Q\pm1.96s_Q/\sqrt N$ 估计蒙特卡洛均值的数值抽样误差。分别扰动坐标、水深和流速，并与联合扰动比较，以识别主要误差来源。
+取流量样本的第 $2.5\%$ 和第 $97.5\%$ 分位数作为95\%不确定性区间，并比较各类测量误差对流量的影响。
 
-\modeltitle{相同测点数下的布点设计}
-在同一参考断面上固定总测速点数 $M$。等间距方案均匀分配横向位置；深水区加密方案使横向采样密度随水深增加；近岸加密方案增加两岸附近的采样密度；分层随机方案将横向区间分层后在各层随机选点。二维比较中给各方案配置相同的垂向相对深度规则，并把全部有效测速单元计入 $M$。
-
-自适应方案先布置少量等距试探点，利用试探数据估计单位宽度流量 $q(x)$ 的变化，在变化较大的区间增加测点。试探点计入总预算，不能利用尚未测量位置的真实流速决定布点。深水区加密使用共同已知的地形资料；若需额外测深，则另列其成本。每种方案使用同一重构方法和积分精度，随机方案重复试验，比较相对流量误差的均值、标准差与较高分位数。
-
-实测回溯试验从符合质量要求的 ADCP 单元中选择最接近目标位置的不同样本；不能选满 $M$ 个有效点时减小所有方案的共同预算。全量观测重构结果仅作为回溯参考，另外用已知解析流量的模拟断面检查布点的真实误差。
+\modeltitle{相同测点数下的布点比较}
+固定总测点数 $M$，比较等间距、深水区加密、近岸加密、分层随机和自适应五种方案。自适应方案根据试探结果在流量变化较大处加密，试探点计入 $M$。
 
 \subsection{水位---流量关系拟合}
-\modeltitle{四类水位---流量模型}
-以 $H$ 表示水位尺读数，区别于断面局部水深 $h(x)$。对经过质量核查的水位与流量配对样本，建立
+\modeltitle{四类拟合模型}
+以 $H$ 表示水位，$Q$ 表示流量，根据观测数据建立线性、幂函数、多项式和样条模型：
 \begin{equation}
 \begin{aligned}
-  \widehat Q_{\mathrm L}(H)&=a+bH,\\
-  \widehat Q_{\mathrm P}(H)&=\alpha(H-H_0)^{\beta},
-      \quad \alpha>0,\ \beta>0,\ H>H_0,\\
-  \widehat Q_{\mathrm D}(H)&=\sum_{j=0}^{d}c_jH^j,\\
-  \widehat Q_{\mathrm S}(H)&=s(H).
+  \widehat Q_{\mathrm L}(H)&=a+bH,\qquad
+  \widehat Q_{\mathrm P}(H)=\alpha(H-H_0)^{\beta},\\
+  \widehat Q_{\mathrm D}(H)&=\sum_{j=0}^{d}c_jH^j,\qquad
+  \widehat Q_{\mathrm S}(H)=s(H).
 \end{aligned}
 \end{equation}
-其中 $H_0$ 为拟合的零流量水位参数，不直接取观测最小水位。线性与低阶多项式模型采用最小二乘，幂函数模型在原始流量尺度上用带边界的非线性最小二乘，样条模型通过平方残差与曲率惩罚的加权和进行平滑拟合。多项式阶数和样条平滑参数仅在训练集内部选择，避免高阶拟合产生不合理振荡。
+其中 $H_0$ 为零流量对应的水位参数，$s(H)$ 为样条函数。前三类模型采用最小二乘法估计参数，样条模型采用平滑拟合。
 
 \modeltitle{时间验证与预测区间}
-按时间顺序留出后期样本作为验证集，训练集内使用滚动时间验证选参。同一测次的重复记录不得同时进入训练与验证集。以 RMSE、平均绝对误差及残差图评价模型；近零流量样本不采用分母为流量的相对误差作为主要指标。检查残差随水位和日期的趋势，若存在持续偏移，结合水位尺和断面信息判断是否需要分期。
+按时间将数据分为训练集和验证集，用训练集拟合模型，用验证集比较预测流量与观测流量，计算均方根误差、平均绝对误差，并分析残差趋势。
 
-预测区间采用训练集内的时间块自助抽样：重采样连续时间块并重新拟合，随后加入相应水位范围的训练残差，得到新测次流量的模拟分布。取其分位数形成95\%预测区间，并在留出的验证集上检查覆盖率。仅重采样拟合曲线得到的是均值曲线不确定性，不能代替新观测的预测区间。超出训练水位范围的结果单独展示，检查负流量、非单调和异常增长，不用外推曲线替代实际验证。
+对训练数据分块重采样，重复拟合并加入残差，取预测流量的 $2.5\%$ 和 $97.5\%$ 分位数构成95\%预测区间。同时比较各模型在观测水位范围之外的外推结果。
 
 \firstlevel{3、程序设计和实现}
-本文选用 NEON 的 ARIK 测站河流流量现场观测数据，使用已整理的三个 CSV 文件。测次表包含187条现场记录，其中182条水位与流量均非空；人工断面表包含4,171条测点记录；ADCP 表包含3次测量、21个航次的23,581条水层单元记录。上述数量为整理后的记录数，不代表全部通过研究质量筛选。三个文件通过测次编号关联，流量统一为 $\mathrm{m^3/s}$，距离和水深统一为米。
-
-程序拟采用 Python 实现。已完成的数据整理保留了未测字段的空值、测量方法及质量标记；后续计算按以下算法执行。ADCP 三个测次的 QRev 95\%相对不确定性约为92.50\%、27.83\%和89.83\%，并存在测次级质量提示，因此其二维计算作为探索性案例，不能作为高精度流量真值。
+采用 NEON ARIK 测站的187条测次记录、4,171个人工测点和23,581个 ADCP 单元，使用 MATLAB 完成数据筛选、插值和积分。
 
 \setcounter{section}{3}
 \setcounter{subsection}{0}
 \subsection{子问题一：断面重构与流量计算}
-程序按测次读取人工测点或 ADCP 航次，统一坐标和单位，并单独记录质量筛选前后的样本数。人工测点中的占位零不能恢复为观测值；ADCP 原始分量与处理后分量分开使用，避免把插补单元与实际有效观测混合评价。
+整理测点数据后，分别建立一维和二维插值模型，采用四种积分方法计算流量，算法如下。
 
 \begin{breakablealgorithm}{断面重构与流量计算}{alg:river-flow}
 \begingroup
 \fontsize{10.5bp}{15bp}\selectfont
 \begin{algorithmic}[1]
-\Require 三张河流数据表，测次编号，插值方法，盲区规则，积分网格
-\Ensure 各方法流量、实测域与盲区贡献、质量筛选记录
-\State 关联测次表，核查单位、测量方式及质量标记
-\If{使用人工断面测点}
-  \State 按横向距离排序，核查重复位置、岸边与未测深度字段
-  \State 分别建立水深 $h(x)$ 与平均流速 $\overline v(x)$，令 $q=h\overline v$
-\Else
-  \For{每个选定 ADCP 航次}
-    \State 根据船速和时段长度恢复轨迹，拟合断面方向并统一左右岸
-    \State 将水流速度投影为法向速度，筛选有效水层单元
-    \State 重构实测覆盖域内的流速场，按约定规则补偿未测区域
-    \State 建立规则坐标上的被积函数 $f(x,\eta)=v_n(x,\eta h(x))h(x)$
-  \EndFor
-\EndIf
-\For{梯形、辛普森、高斯求积和样条积分}
-  \State 固定重构模型计算流量，记录计算耗时与网格设置
-  \State 分别记录实测覆盖域和盲区的积分贡献
-\EndFor
-\State 对解析参考断面重复计算，分别检验重构误差和积分误差
-\State 网格依次加密，仅在非舍入误差范围估计收敛阶
-\State \Return 流量对比、参考算例误差与数据质量记录
-\end{algorithmic}
-\endgroup
-\end{breakablealgorithm}
-
-\subsection{子问题二：不确定性分析与布点比较}
-对每个选定断面固定基准模型，分别开展误差扰动和布点实验。各方案使用共同的测点预算与数值积分精度，随机试验固定种子并重复多次，汇总整体表现，避免只比较一次随机抽样的结果。
-
-\begin{breakablealgorithm}{流量不确定性与布点方案比较}{alg:river-uncertainty}
-\begingroup
-\fontsize{10.5bp}{15bp}\selectfont
-\begin{algorithmic}[1]
-\Require 参考断面，测量误差情景，模拟次数 $N$，总测点数 $M$
-\Ensure 流量不确定性统计、误差来源对比及布点误差统计
-\For{每一组坐标、水深和流速误差情景}
-  \For{$k=1,\ldots,N$}
-    \State 生成扰动，保持同一垂线坐标与水深的一致性
-    \State 对违反水深及岸边位置约束的样本重新抽样
-    \State 调用算法\ref{alg:river-flow}重建并积分，保存 $Q_k$
-  \EndFor
-  \State 计算均值、标准差、分位数区间及均值的抽样误差
-\EndFor
-\For{每个共同测点预算 $M$}
-  \For{五种布点方案及其重复试验}
-    \State 生成目标位置，自适应方案将试探点计入 $M$
-    \State 获取模拟观测，或从实测有效单元中选择不同样本
-    \State 使用共同插值与积分设置计算流量
-    \State 保存相对参考流量的误差与重构误差
-  \EndFor
-  \State 汇总各方案误差均值、标准差与较高分位数
-\EndFor
-\State \Return 不确定性、敏感性和相同预算下的布点对比
+\Require 测点位置、水深、流速及积分步长
+\Ensure 各方法的流量、计算误差与收敛阶
+\State 读取并整理测点数据
+\State 人工断面：线性插值 $h(x)$、$\overline v(x)$，构造一维流量积分
+\State ADCP 断面：二维插值 $v(x,z)$，补全未测区域，构造二重积分
+\State 分别采用梯形、辛普森、高斯求积和样条积分计算流量
+\State 对参考算例逐次减半积分步长，计算误差与收敛阶
+\State 汇总并比较四种方法的结果
 \end{algorithmic}
 \endgroup
 \end{breakablealgorithm}
 
 \subsection{子问题三：水位---流量关系拟合}
-水位预测采用测次表，保留有效的原始水位与流量配对观测。对干涸、缺测及明显异常记录分别标注原因。模型训练、选参和区间构造均只使用训练期信息，后期数据用于独立检验。
+根据水位与流量数据建立四类拟合模型，比较预测效果，算法如下。
 
 \begin{breakablealgorithm}{水位---流量拟合与时间验证}{alg:river-rating}
 \begingroup
 \fontsize{10.5bp}{15bp}\selectfont
 \begin{algorithmic}[1]
-\Require 水位与流量配对记录，候选模型与参数，时间分界，自助抽样次数
-\Ensure 四类模型、验证误差、残差诊断及预测区间
-\State 核查断面位置、水位尺标识及质量信息，按需分期
-\State 按时间划分训练集与验证集，同测次记录保持在同一集合
-\For{线性、幂函数、低阶多项式与平滑样条模型}
-  \State 仅在训练集内通过滚动时间验证选择参数
-  \State 用完整训练集拟合，计算后期验证集预测值
-  \State 统计 RMSE、平均绝对误差及水位和日期方向的残差趋势
-  \State 在训练集内按时间块重采样并重新拟合，加入训练残差
-  \State 计算新测次的预测分位数，检查验证集覆盖率
-  \State 单独检验观测范围外的负流量、非单调和异常增长
-\EndFor
-\State \Return 预测性能、区间覆盖率及各模型适用水位范围
+\Require 水位与流量数据
+\Ensure 拟合模型、预测误差及预测区间
+\State 按时间划分训练集与验证集
+\State 用训练集选参并拟合线性、幂函数、多项式和样条模型
+\State 预测验证集流量，计算误差并分析残差
+\State 分块重采样、重新拟合并加入残差，构造95\%预测区间
+\State 检查区间覆盖率，比较各模型的外推结果
 \end{algorithmic}
 \endgroup
 \end{breakablealgorithm}
+
+
+
+% ==================== 河流课题：MATLAB计算结果 ====================
+\firstlevel{4、结果分析和检验}
+\setcounter{section}{4}
+\setcounter{subsection}{0}
+\begingroup
+\newcommand{\riverfigure}[4]{%
+  \par\addvspace{4bp}\noindent\begin{minipage}{\linewidth}
+  \centering\includegraphics[width=#1\linewidth]{#2}\par
+  {\fontsize{10.5bp}{14bp}\selectfont\refstepcounter{figure}\label{#3}图\thefigure\quad #4\par}
+  \end{minipage}\par\addvspace{4bp}}
+\newcommand{\rivertable}[2]{%
+  \par\addvspace{4bp}\noindent\begin{minipage}{\linewidth}
+  \centering\fontsize{10.5bp}{15bp}\selectfont
+  \refstepcounter{table}表\thetable\quad #1\par\nobreak\vspace{3bp}
+  #2\par\end{minipage}\par\addvspace{4bp}}
+
+\subsection{子问题一：断面重构与流量计算}
+采用 MATLAB 对169个人工断面和15个 ADCP 航次进行计算。以 ARIK\_179 为例，河宽为3.70 m，最大水深为0.52 m，较大流速集中在横向约2.0～2.5 m处，插值结果见图\ref{fig:river-manual-result}。
+\riverfigure{1}{river_m01_manual.pdf}{fig:river-manual-result}{人工断面水深与平均流速的插值结果}
+
+图\ref{fig:river-field-result}放大展示 ARIK\_131\_T02 航次的有效观测区域，颜色表示流速大小与正负。相邻位置的流速变化明显，需采用二维插值描述其分布。
+\riverfigure{0.78}{river_m02_field.pdf}{fig:river-field-result}{ADCP 有效观测区域的二维流速分布}
+
+人工断面每段取16个积分子区间，ADCP 取 $160\times32$ 网格。另用准确流量为 $2(3-\mathrm e)$ 的参考算例检验积分精度，结果如下；参考算例取16个子区间，收敛阶由8个与16个子区间的误差计算。
+\rivertable{四种积分方法的流量结果与精度比较}{
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\hline
+积分方法 & 人工流量（L/s） & ADCP流量（L/s） & 算例绝对误差 & 收敛阶\\
+\hline
+复化梯形 & 135.685 & 40.202 & $2.420\times10^{-3}$ & 1.998 \\
+复化辛普森 & 135.683 & 41.981 & $3.635\times10^{-6}$ & 3.995 \\
+三点高斯 & 135.683 & 39.376 & $3.130\times10^{-12}$ & 5.999 \\
+样条积分 & 135.683 & 40.207 & $4.752\times10^{-7}$ & 5.852 \\
+\hline
+\end{tabular*}}
+
+人工断面的三种高阶方法均得到135.683 L/s，与报告值136.100 L/s相差0.417 L/s；169个断面的平均绝对偏差为0.342 L/s。ADCP 的辛普森结果为41.981 L/s，与报告值47.940 L/s相差5.959 L/s。参考算例中，梯形、辛普森和高斯求积分别接近二、四、六阶，样条误差较小，阶数随网格变化。
+
+\subsection{子问题二：不确定性分析与布点比较}
+设坐标、水深误差标准差均为0.005 m，流速误差标准差为0.01 m/s，进行400次联合扰动模拟，结果如下。
+\rivertable{蒙特卡洛模拟的流量统计（L/s）}{
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\hline
+断面类型 & 均值 & 标准差 & 95\%不确定性区间\\
+\hline
+人工断面 & 135.755 & 2.699 & $[130.793,\,140.964]$ \\
+ADCP断面 & 48.408 & 51.125 & $[-53.739,\,144.273]$ \\
+\hline
+\end{tabular*}}
+
+人工断面流量较集中，ADCP 结果波动较大。单项扰动比较表明，人工断面主要受流速误差影响，ADCP 主要受坐标误差影响。
+
+固定每条垂线4个测速点，比较五种布点方案，分层随机方案重复100次后取平均误差。解析断面以准确流量为基准，实测断面以全量测点重构流量为参考。图\ref{fig:river-sampling}给出48个测速点时的布置。
+\riverfigure{1}{river_m07_sampling.pdf}{fig:river-sampling}{48个测速点下的五种布点方案}
+\rivertable{不同测点数量下的相对流量误差（\%）}{
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\hline
+布点方案 & 解析24点 & 解析48点 & 解析96点 & 实测48点\\
+\hline
+等间距 & 9.40 & 4.93 & 3.86 & 16.78 \\
+深水加密 & 12.62 & 6.79 & 4.82 & 28.46 \\
+近岸加密 & 11.17 & 4.46 & 3.80 & 37.53 \\
+分层随机 & 13.59 & 5.34 & 3.99 & 21.21 \\
+自适应 & 10.11 & 4.67 & 3.85 & 13.14 \\
+\hline
+\end{tabular*}}
+
+解析断面在24点时等间距方案最佳，48点和96点时近岸加密方案最佳；实测断面48点时自适应方案最佳，误差为13.14\%。布点效果取决于测点数量及断面的流速分布。
+
+\subsection{子问题三：水位---流量关系拟合}
+以2023年前的145组数据训练，后期33组数据验证。四类模型的 RMSE 均约为19.8 L/s，幂函数模型略优，其 RMSE 和 MAE 分别为19.787 L/s和14.789 L/s。水位以米计、流量以 $\mathrm{m^3/s}$ 计时，拟合关系近似为 $\widehat Q(H)=0.132595H^{1.495603}$。
+\riverfigure{1}{river_m08_rating.pdf}{fig:river-rating}{四类水位---流量拟合曲线及验证误差}
+
+\modeltitle{预测区间与残差分析}
+以连续8次测量为一块，进行500次重采样，构造95\%预测区间。幂函数模型覆盖全部33个验证值，但对部分较大流量存在低估。水位外推至0.98 m时，各模型曲线均上升，预测值逐渐分离。
+\riverfigure{1}{river_m09_validation.pdf}{fig:river-validation}{幂函数模型的预测区间与验证残差}
+\endgroup
+
+
+\needspace{8\baselineskip}
+\firstlevel{5、模型的评价}
+\setcounter{section}{5}
+\setcounter{subsection}{0}
+\subsection{模型的优点}
+\begin{itemize}
+  \setlength{\itemsep}{3bp}
+  \setlength{\parsep}{0pt}
+  \item 根据观测类型建立一维和二维插值模型，计算过程清晰，便于处理不同断面资料。
+  \item 比较四种积分方法，并通过参考算例和网格加密检验误差与收敛阶。
+  \item 结合蒙特卡洛模拟、布点比较和时间验证，分析流量估计的稳定性及预测效果。
+\end{itemize}
+
+\subsection{模型的缺点}
+\begin{itemize}
+  \setlength{\itemsep}{3bp}
+  \setlength{\parsep}{0pt}
+  \item 分段线性插值在连接处不够光滑，可采用平滑插值改善流速重构。
+  \item ADCP 结果对坐标误差和未测区域补偿较敏感，可增加近岸、近底测点提高精度。
+  \item 水位---流量模型对部分较大流量存在低估，可补充高水位样本改进拟合。
+\end{itemize}
 
 \end{document}

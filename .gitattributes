@@ -1,0 +1,9 @@
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.fig binary
+*.mat binary
+*.npz binary
+*.zip binary
+*.gpkg binary

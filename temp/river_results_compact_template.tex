@@ -1,0 +1,92 @@
+% ==================== 河流课题：MATLAB计算结果 ====================
+\firstlevel{4、结果分析和检验}
+\setcounter{section}{4}
+\setcounter{subsection}{0}
+\begingroup
+\newcommand{\riverfigure}[4]{%
+  \par\addvspace{4bp}\noindent\begin{minipage}{\linewidth}
+  \centering\includegraphics[width=#1\linewidth]{#2}\par
+  {\fontsize{10.5bp}{14bp}\selectfont\refstepcounter{figure}\label{#3}图\thefigure\quad #4\par}
+  \end{minipage}\par\addvspace{4bp}}
+\newcommand{\rivertable}[2]{%
+  \par\addvspace{4bp}\noindent\begin{minipage}{\linewidth}
+  \centering\fontsize{10.5bp}{15bp}\selectfont
+  \refstepcounter{table}表\thetable\quad #1\par\nobreak\vspace{3bp}
+  #2\par\end{minipage}\par\addvspace{4bp}}
+
+\subsection{子问题一：断面重构与流量计算}
+采用 MATLAB 对169个人工断面和15个 ADCP 航次进行计算。以 ARIK\_179 为例，河宽为3.70 m，最大水深为0.52 m，较大流速集中在横向约2.0～2.5 m处，插值结果见图\ref{fig:river-manual-result}。
+\riverfigure{1}{river_m01_manual.pdf}{fig:river-manual-result}{人工断面水深与平均流速的插值结果}
+
+图\ref{fig:river-field-result}放大展示 ARIK\_131\_T02 航次的有效观测区域，颜色表示流速大小与正负。相邻位置的流速变化明显，需采用二维插值描述其分布。
+\riverfigure{0.78}{river_m02_field.pdf}{fig:river-field-result}{ADCP 有效观测区域的二维流速分布}
+
+人工断面每段取16个积分子区间，ADCP 取 $160\times32$ 网格。另用准确流量为 $2(3-\mathrm e)$ 的参考算例检验积分精度，结果如下；参考算例取16个子区间，收敛阶由8个与16个子区间的误差计算。
+\rivertable{四种积分方法的流量结果与精度比较}{
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\hline
+积分方法 & 人工流量（L/s） & ADCP流量（L/s） & 算例绝对误差 & 收敛阶\\
+\hline
+@METHODS@
+\hline
+\end{tabular*}}
+
+人工断面的三种高阶方法均得到135.683 L/s，与报告值136.100 L/s相差0.417 L/s；169个断面的平均绝对偏差为0.342 L/s。ADCP 的辛普森结果为41.981 L/s，与报告值47.940 L/s相差5.959 L/s。参考算例中，梯形、辛普森和高斯求积分别接近二、四、六阶，样条误差较小，阶数随网格变化。
+
+\subsection{子问题二：不确定性分析与布点比较}
+设坐标、水深误差标准差均为0.005 m，流速误差标准差为0.01 m/s，进行400次联合扰动模拟，结果如下。
+\rivertable{蒙特卡洛模拟的流量统计（L/s）}{
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\hline
+断面类型 & 均值 & 标准差 & 95\%不确定性区间\\
+\hline
+@UNCERTAINTY@
+\hline
+\end{tabular*}}
+
+人工断面流量较集中，ADCP 结果波动较大。单项扰动比较表明，人工断面主要受流速误差影响，ADCP 主要受坐标误差影响。
+
+固定每条垂线4个测速点，比较五种布点方案，分层随机方案重复100次后取平均误差。解析断面以准确流量为基准，实测断面以全量测点重构流量为参考。图\ref{fig:river-sampling}给出48个测速点时的布置。
+\riverfigure{1}{river_m07_sampling.pdf}{fig:river-sampling}{48个测速点下的五种布点方案}
+\rivertable{不同测点数量下的相对流量误差（\%）}{
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\hline
+布点方案 & 解析24点 & 解析48点 & 解析96点 & 实测48点\\
+\hline
+@DESIGN@
+\hline
+\end{tabular*}}
+
+解析断面在24点时等间距方案最佳，48点和96点时近岸加密方案最佳；实测断面48点时自适应方案最佳，误差为13.14\%。布点效果取决于测点数量及断面的流速分布。
+
+\subsection{子问题三：水位---流量关系拟合}
+以2023年前的145组数据训练，后期33组数据验证。四类模型的 RMSE 均约为19.8 L/s，幂函数模型略优，其 RMSE 和 MAE 分别为19.787 L/s和14.789 L/s。水位以米计、流量以 $\mathrm{m^3/s}$ 计时，拟合关系近似为 $\widehat Q(H)=0.132595H^{1.495603}$。
+\riverfigure{1}{river_m08_rating.pdf}{fig:river-rating}{四类水位---流量拟合曲线及验证误差}
+
+\modeltitle{预测区间与残差分析}
+以连续8次测量为一块，进行500次重采样，构造95\%预测区间。幂函数模型覆盖全部33个验证值，但对部分较大流量存在低估。水位外推至0.98 m时，各模型曲线均上升，预测值逐渐分离。
+\riverfigure{1}{river_m09_validation.pdf}{fig:river-validation}{幂函数模型的预测区间与验证残差}
+\endgroup
+
+
+\needspace{8\baselineskip}
+\firstlevel{5、模型的评价}
+\setcounter{section}{5}
+\setcounter{subsection}{0}
+\subsection{模型的优点}
+\begin{itemize}
+  \setlength{\itemsep}{3bp}
+  \setlength{\parsep}{0pt}
+  \item 根据观测类型建立一维和二维插值模型，计算过程清晰，便于处理不同断面资料。
+  \item 比较四种积分方法，并通过参考算例和网格加密检验误差与收敛阶。
+  \item 结合蒙特卡洛模拟、布点比较和时间验证，分析流量估计的稳定性及预测效果。
+\end{itemize}
+
+\subsection{模型的缺点}
+\begin{itemize}
+  \setlength{\itemsep}{3bp}
+  \setlength{\parsep}{0pt}
+  \item 分段线性插值在连接处不够光滑，可采用平滑插值改善流速重构。
+  \item ADCP 结果对坐标误差和未测区域补偿较敏感，可增加近岸、近底测点提高精度。
+  \item 水位---流量模型对部分较大流量存在低估，可补充高水位样本改进拟合。
+\end{itemize}

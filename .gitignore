@@ -7,3 +7,21 @@
 *.fdb_latexmk
 *.synctex.gz
 *.synctex(busy)
+
+# Python 与 LaTeX 本地缓存
+__pycache__/
+*.py[cod]
+*.xdv
+
+# 本地试算、下载数据和预览；保留正式计算结果与报告生成器
+/temp/*
+!/temp/river_matlab/
+!/temp/river_results_compact_template.tex
+!/temp/write_river_results.py
+!/temp/write_river_results_compact.py
+/temp/river_matlab/*
+!/temp/river_matlab/*.csv
+!/temp/river_matlab/verification.txt
+/数据.zip
+/泰迪杯论文(1).pdf
+/绘图/问题二/地理数据/Mapzen/
