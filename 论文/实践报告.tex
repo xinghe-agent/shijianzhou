@@ -50,13 +50,13 @@
 % 使用 Windows 自带字体，避免依赖其他电脑的用户字体目录。
 \newCJKfontfamily\songti{SimSun}
 \newfontfamily\songtilatin{SimSun}
-\newCJKfontfamily\fangsong[FakeBold=2.86]{FangSong}
+\newCJKfontfamily\fangsong[FakeBold=3.36]{FangSong}
 \newCJKfontfamily\kaiti{KaiTi}
 % 当前机器未安装方正大标宋简体，学院名称使用加粗宋体。
-\newCJKfontfamily\dasong[FakeBold=2.0]{SimSun}
+\newCJKfontfamily\dasong[FakeBold=2.5]{SimSun}
 % 黑体（正文题目、一级标题）
 \newCJKfontfamily\heiti{SimHei}
-\newCJKfontfamily\modeltitlefont[FakeBold=1.8]{SimSun}
+\newCJKfontfamily\modeltitlefont[FakeBold=2.3]{SimSun}
 \newcommand{\modeltitle}[1]{%
   \par\addvspace{4bp}\noindent
   \hspace*{2em}\rule[0.04em]{0.66em}{0.66em}\hspace{1em}%
@@ -217,8 +217,7 @@
 
 \modeltitle{径向基函数插值模型的建立}
 设第 $i$ 个钻孔的平面坐标为 $\boldsymbol p_i=(x_i,y_i)$。以各钻孔处的顶板高程 $T_i$ 和矿体厚度 $H_i$ 为样本，采用径向基函数（RBF）插值，分别构造平面上的连续函数 $T(\boldsymbol p)$ 和 $H(\boldsymbol p)$。
-全部 350 个钻孔均可确定顶板高程。
-对任一待插值量 $F\in\{T,H\}$，取高斯径向基函数，建立插值模型
+对任一待插值量 $F\in\{T,H\}$，记 $F(\boldsymbol p)$ 为位置 $\boldsymbol p$ 处的插值估计值，取高斯径向基函数，建立插值模型
 \begin{equation}
   F(\boldsymbol p)=\overline F+\sum_{j=1}^{n}\lambda_j
   \exp\!\left(-\frac{\|\boldsymbol p-\boldsymbol p_j\|^2}{\ell^2}\right),
@@ -257,10 +256,10 @@ $\mathbf K=\mathbf L\mathbf L^{\mathsf T}$，依次求解 $\mathbf L\mathbf y=\m
 以孔口平面坐标的凸包 $D$ 限定估算范围，其边界仅用于截断外推，不代表矿体的天然侧界。
 底板高程为
 $B(\boldsymbol p)=T(\boldsymbol p)-\max\{H(\boldsymbol p),0\}$。
-顶、底板之间的区域构成三维矿体。在任意高程 $z$ 处，水平截面及其闭合边界分别为
+顶、底板之间的区域构成三维矿体。在任意高程 $z$ 处，记截面的闭合边界曲线共有 $m_z$ 条，第 $i$ 条为 $\Gamma_{z,i}$，则
 \begin{equation}
   D_z=\{\boldsymbol p\in D:B(\boldsymbol p)\le z\le T(\boldsymbol p)\},
-  \qquad \Gamma_z=\partial D_z .
+  \qquad \partial D_z=\bigcup_{i=1}^{m_z}\Gamma_{z,i} .
 \end{equation}
 \end{samepage}
 
@@ -271,29 +270,41 @@ $B(\boldsymbol p)=T(\boldsymbol p)-\max\{H(\boldsymbol p),0\}$。
 \end{minipage}\par
 
 \modeltitle{基于格林公式的截面面积计算}
-将重建得到的截面边界 $\Gamma_z$ 按外环逆时针、内环顺时针定向。
-设第 $k$ 条闭合曲线为 $(x_k(t),y_k(t))$，$0\le t\le 1$。
-由格林公式，高程 $z$ 处的截面面积为
-\begin{equation}
-  A(z)=\frac12\oint_{\Gamma_z}(x\,\mathrm dy-y\,\mathrm dx)
-  =\frac12\sum_k\int_0^1 (x_k y'_k-y_k x'_k)\,\mathrm dt .
-\end{equation}
-
-\noindent\begin{minipage}{\linewidth}
+\noindent\begin{minipage}[c]{0.58\linewidth}
+  \setlength{\parindent}{2em}
+  格林公式联系平面区域上的二重积分与其边界上的第二型曲线积分。其中 $P(x,y)$、$Q(x,y)$ 为具有连续一阶偏导数的函数。取 $P=-y/2$、$Q=x/2$，则
+  \[
+    \frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}=1.
+  \]
+  因而可将面积积分转化为边界积分。
+\end{minipage}\hfill
+\begin{minipage}[c]{0.39\linewidth}
   \centering
-  \includegraphics[width=0.61\linewidth]{带孔地质剖面的格林定理示意图.png}\par
-  {\fontsize{10.5bp}{14bp}\selectfont\refstepcounter{figure}\label{fig:green-orientation}图\thefigure\quad 带孔截面内外边界的积分方向示意图\par}
-\end{minipage}\par
+  \includegraphics[width=\linewidth]{格林公式示意图.pdf}\par
+  {\fontsize{10.5bp}{14bp}\selectfont\refstepcounter{figure}\label{fig:green-orientation}图\thefigure\quad 格林公式的区域与正向边界\par}
+\end{minipage}\par\medskip
+将上述格林公式应用于高程 $z$ 处的矿体截面 $D_z$，沿用 $P=-y/2$、$Q=x/2$。
+各条边界曲线 $\Gamma_{z,i}$ 按外环逆时针、内环顺时针定向，并以 $(x_i(t),y_i(t))$，$0\le t\le 1$ 参数化，得到截面面积
+\begin{equation}
+  \begin{aligned}
+    A(z)&=\iint_{D_z}1\,\mathrm dx\,\mathrm dy
+    =\sum_{i=1}^{m_z}\oint_{\Gamma_{z,i}}(P\,\mathrm dx+Q\,\mathrm dy)\\
+    &=\frac12\sum_{i=1}^{m_z}\oint_{\Gamma_{z,i}}(x\,\mathrm dy-y\,\mathrm dx)\\
+    &=\frac12\sum_{i=1}^{m_z}\int_0^1 (x_i y'_i-y_i x'_i)\,\mathrm dt .
+  \end{aligned}
+\end{equation}
 
 \modeltitle{截面面积与矿体体积的数值积分}
 将积分区间 $[a,b]$ 等分为 $n$ 段，$n$ 为正偶数，记 $h=(b-a)/n$，
 $f_i=f(a+ih)$。复化梯形公式与复化辛普森公式分别为
 \begin{equation}
+  \left\{
   \begin{aligned}
     T_n(f)&=\frac{h}{2}\left(f_0+2\sum_{i=1}^{n-1}f_i+f_n\right),\\
     S_n(f)&=\frac{h}{3}\left(f_0+4\sum_{i=1}^{n/2}f_{2i-1}
                  +2\sum_{i=1}^{n/2-1}f_{2i}+f_n\right).
   \end{aligned}
+  \right.
 \end{equation}
 先用上述两式分别计算各闭合曲线的积分，求得各高程的截面面积，再沿高程方向
 用相应公式计算矿体体积
@@ -337,50 +348,42 @@ $\rho g$ 求和，再沿高程用上述两种公式积分，得到矿石量 $M$ 
 \subsection{模型检验与结果分析}
 \label{sec:validation}
 \modeltitle{五折交叉验证}
-采用{\modeltitlefont 五折交叉验证}，以钻孔为单位划分数据，每次用四折训练、一折验证，尺度参数仅在训练集内选择。以{\modeltitlefont 均方根误差（RMSE）}评价顶板高程、厚度、密度和品位的预测精度
+按钻孔进行五折交叉验证，轮流以四折训练、一折验证，仅用训练集选取尺度参数。顶板、厚度、密度和品位的预测误差统一以均方根误差衡量：
 \begin{equation}
   \mathrm{RMSE}=\sqrt{\frac{1}{m}\sum_{i=1}^{m}(\widehat F_i-F_i)^2},
 \end{equation}
-其中，$F_i$、$\widehat F_i$ 分别为观测值和交叉验证预测值，$m$ 为有效验证样本总数，插补值不参与评价。预测误差的标准差用于后续模拟的扰动设置，不视为测量误差。
+其中，$F_i$、$\widehat F_i$ 为观测值与验证预测值，$m$ 为有效样本数，补全值不参与评分。残差标准差用于模拟扰动，不等同于测量误差。
 
 \modeltitle{缺失数据补全}
-对28个缺失品位区间，同孔同层上、下方均有有效样本时，采用{\modeltitlefont 线性插值}
+28个缺失品位区间优先按同孔同层的上下相邻样本线性插值：
 \begin{equation}
   \widehat g(d)=g_1+\frac{d-d_1}{d_2-d_1}(g_2-g_1),\qquad d_1<d<d_2,
 \end{equation}
-其中，$d$ 为缺失区间中点的埋深，$d_1,d_2$ 为上、下最近有效样本中点的埋深，$g_1,g_2$ 为对应品位。仅一侧有有效样本时，取同孔同层{\modeltitlefont 最近有效样本的品位}。同孔同层无有效样本时，取该岩层全部原始有效样本品位的{\modeltitlefont 算术平均值}。补全值不参与交叉验证评分。
+其中，$d,d_1,d_2$ 为缺失区间及上下样本的中点埋深，$g_1,g_2$ 为对应品位。仅单侧有样本时取同孔同层最近值；同孔同层无样本时取该岩层全部原始有效品位的均值。
 
-对10个未钻穿孔，以已揭露厚度为下界，按下式补全矿体厚度
+10个未钻穿孔以已揭露厚度为下界补全：
 \begin{equation}
   \widehat H_i=\max\{D_i-a_i,\ H_{\mathrm{RBF}}(\boldsymbol p_i)\},
 \end{equation}
-其中，$D_i$ 为终孔深度，$a_i$ 为顶板埋深，$H_{\mathrm{RBF}}(\boldsymbol p_i)$ 为完整钻孔数据建立的 RBF 模型在该孔处预测的厚度。
+其中，$D_i,a_i$ 为终孔深度和顶板埋深，$H_{\mathrm{RBF}}$ 为完整钻孔拟合的厚度预测函数。
 
 \modeltitle{储量不确定性分析}
-采用一组{\modeltitlefont 基准误差参数}，对顶板、厚度、密度和品位进行蒙特卡洛扰动
+对顶板、厚度、密度和品位施加蒙特卡洛扰动：
 \begin{equation}
   X^{(k)}=\widehat X+\sigma_X\varepsilon_X^{(k)},\qquad
   \varepsilon_X^{(k)}\sim N(0,1).
 \end{equation}
-\begin{itemize}
-  \setlength{\itemsep}{0pt}
-  \setlength{\parsep}{0pt}
-  \item $\widehat X$ 为观测值或补全值，$\sigma_X$ 分别由交叉验证残差、遮蔽样本后的补全残差确定。
-  \item 厚度低于下界、密度非正或品位超出 $[0,1]$ 时重新抽样。
-  \item 每次重建矿体并积分，汇总储量的{\modeltitlefont 均值、标准差和95\%不确定性区间}，区间端点取模拟结果的第 $2.5\%$ 和第 $97.5\%$ 分位数。
-\end{itemize}
+其中，$\widehat X$ 为观测值或补全值，$\sigma_X$ 分别取交叉验证残差、遮蔽样本补全残差的标准差。厚度低于下界、密度非正或品位超出 $[0,1]$ 时重抽。每次重建并积分，统计储量均值、标准差及以 $2.5\%$、$97.5\%$ 分位数为端点的95\%不确定性区间。
 
 \modeltitle{计算精度与稳定性检验}
-固定矿体模型，加密截面网格、减小积分步长，比较{\modeltitlefont 梯形与辛普森积分}的结果，检验计算精度与收敛性。在相同估算范围和积分设置下，比较{\modeltitlefont RBF与反距离加权插值（IDW）}的储量结果，评价模型稳定性。
+固定矿体模型，分别加密截面网格、减小积分步长，对比梯形与辛普森积分以检验精度及收敛性；统一估算范围和积分设置，对比 RBF 与反距离加权插值（IDW）的储量以评价稳定性。
 
 \firstlevel{3、程序设计和实现}
 
-本文采用 GitHub 仓库 orebit-datasets 中的镍钴红土矿合成钻孔数据集，包含350个钻孔的孔口坐标、高程及终孔深度，1,372条岩性分层记录和8,896条化验记录。各表通过钻孔编号及深度区间关联，为矿体空间重建、矿石与镍金属储量估算及不确定性分析提供数据支持。
+本文采用 orebit-datasets 的镍钴红土矿合成数据，包含350个钻孔、1,372条岩性记录和8,896条化验记录，各表按钻孔编号及深度区间关联。
 
 \setcounter{section}{3}
-\setcounter{subsection}{0}
-\subsection{子问题一：矿体重建与储量估算}
-程序采用 Python 实现，按钻孔编号和深度区间关联三张数据表，保留 LIM 与 SAP 样本。依据第2.3节完成参数选择和数据补全后，使用{\modeltitlefont 全局高斯 RBF 插值}重建矿体与属性场，并通过水平截面积分计算储量。算法\ref{alg:reserves}同时供后续重复模拟调用。
+\setcounter{subsection}{0}保留 LIM 与 SAP 层数据，按第2.3节完成参数选择与缺失值补全，通过{\modeltitlefont 高斯 RBF 插值}重建矿体及属性场，再对水平截面积分计算储量。具体流程见算法\ref{alg:reserves}，该算法也用于后续重复模拟。
 
 \begin{breakablealgorithm}{矿体重建与储量估算}{alg:reserves}
 \begingroup
