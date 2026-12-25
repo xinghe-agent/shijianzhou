@@ -306,7 +306,7 @@ function finish(fig,~)
 here=fileparts(mfilename('fullpath'));[~,name]=fileparts(mfilename('fullpath'));
 out=fullfile(fileparts(here),'论文','figures');
 if ~isfolder(out),mkdir(out);end
-exportgraphics(fig,fullfile(out,[name '.pdf']),'ContentType','image','Resolution',300);
+exportgraphics(fig,fullfile(out,[name '.png']),'Resolution',300);
 close(fig);
 end
 function fig=newfig(w,h)

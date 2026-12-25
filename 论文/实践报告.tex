@@ -87,6 +87,20 @@
   {7bp}{3bp}{\normalfont\heiti\fontsize{12bp}{18bp}\selectfont}}
 \makeatother
 
+
+% 文献标记不改变原段落的行宽和分页。
+\usepackage{url}
+\usepackage{fvextra}
+\usepackage[most]{tcolorbox}
+\setmonofont{Consolas}[Ligatures=NoCommon]
+\setCJKmonofont{SimSun}
+\newcommand{\paperref}[1]{\rlap{\textsuperscript{\normalfont[#1]}}}
+\DefineVerbatimEnvironment{MatlabCode}{Verbatim}{
+  fontfamily=tt,fontsize=\fontsize{8.5bp}{10.5bp}\selectfont,
+  baselinestretch=1,breaklines=true,breakanywhere=true,
+  breakautoindent=true,breakindent=1em,
+  breaksymbolleft={},breaksymbolright={},tabsize=4}
+
 \begin{document}
 
 % ============================================================================
@@ -203,7 +217,7 @@
 
 % ------------------------------ 一级标题 ------------------------------------
 \firstlevel{1、问题描述}
-某红土镍矿区现有350个钻孔的勘探数据，记录了不同位置的岩层分布、矿石密度及镍品位等信息。现需根据有限的钻孔数据，确定矿体在不同深度的分布范围，估算矿体体积、矿石储量及镍金属量，并分析储量估算结果的不确定性与稳定性。
+某红土镍矿区现有350个钻孔的勘探数据，记录了不同位置的岩层分布、矿石密度及镍品位等信息。现需根据有限的钻孔数据，确定矿体在不同深度的分布范围，估算矿体体积、矿石储量及镍金属量，并分析储量估算结果的不确定性与稳定性。\paperref{1}
 \firstlevel{2、理论分析}
 \setcounter{section}{2}
 \subsection{问题分析}
@@ -234,7 +248,7 @@
 
 \modeltitle{径向基函数插值模型的建立}
 设第 $i$ 个钻孔的平面坐标为 $\boldsymbol p_i=(x_i,y_i)$。以各钻孔处的顶板高程 $T_i$ 和矿体厚度 $H_i$ 为样本，采用径向基函数（RBF）插值，分别构造平面上的连续函数 $T(\boldsymbol p)$ 和 $H(\boldsymbol p)$。
-对任一待插值量 $F\in\{T,H\}$，记 $F(\boldsymbol p)$ 为位置 $\boldsymbol p$ 处的插值估计值，取高斯径向基函数，建立插值模型
+对任一待插值量 $F\in\{T,H\}$，记 $F(\boldsymbol p)$ 为位置 $\boldsymbol p$ 处的插值估计值，取高斯径向基函数，建立插值模型\paperref{2}
 \begin{equation}
   F(\boldsymbol p)=\overline F+\sum_{j=1}^{n}\lambda_j
   \exp\!\left(-\frac{\|\boldsymbol p-\boldsymbol p_j\|^2}{\ell^2}\right),
@@ -285,6 +299,20 @@ $B(\boldsymbol p)=T(\boldsymbol p)-\max\{H(\boldsymbol p),0\}$。
   \includegraphics[width=0.84\linewidth]{凸域镍矿体三维切片示意.png}\par
   {\fontsize{10.5bp}{14bp}\selectfont\refstepcounter{figure}\label{fig:ore-slice}图\thefigure\quad 镍矿体三维切片与水平截面边界示意图\par}
 \end{minipage}\par
+
+\modeltitle{固定高程下的闭合轮廓提取}
+将估算区域 $D$ 划分为三角形 $\triangle_r$，用顶点高程构造分片线性函数 $T_h,B_h$，以三角面片近似顶、底板曲面。用水平面 $z=z_0$ 截取矿体，得到截面单元
+\begin{equation}
+  P_r(z_0)=\{(x,y)\in\triangle_r:B_h(x,y)\le z_0\le T_h(x,y)\}.
+\end{equation}
+合并重复端点，消去相邻单元的内部公共边，将剩余线段首尾连接成闭合轮廓。保留估算区域边缘的截面边界，并将外环、孔洞分别按逆时针、顺时针定向。
+
+\par\addvspace{4bp}
+\noindent\begin{minipage}{\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{闭合轮廓提取示意图-v2.png}\par
+  {\fontsize{10.5bp}{14bp}\selectfont\refstepcounter{figure}\label{fig:contour-extraction}图\thefigure\quad 固定高程下的截面裁剪与闭合轮廓提取示意图\par}
+\end{minipage}\par\addvspace{4bp}
 
 \modeltitle{基于格林公式的截面面积计算}
 \noindent\begin{minipage}[c]{0.58\linewidth}
@@ -380,7 +408,7 @@ $\rho g$ 求和，再沿高程用上述两种公式积分，得到矿石量 $M$ 
 用交叉验证和遮蔽试验的残差标准差设置预测与补全误差的扰动幅度。
 
 \modeltitle{蒙特卡洛储量估计}
-对顶板高程、厚度、密度和品位独立扰动：
+对顶板高程、厚度、密度和品位独立扰动：\paperref{3}
 \begin{equation}
   X^{(k)}=\widehat X+\sigma_X\varepsilon_X^{(k)},\qquad
   \varepsilon_X^{(k)}\sim N(0,1).
@@ -462,13 +490,13 @@ $\widehat X$ 为观测或补全值，$\sigma_X$ 为误差标准差。厚度低�
 \begin{minipage}{\linewidth}
   \begin{minipage}[t]{0.49\linewidth}
     \centering
-    \includegraphics[width=\linewidth]{fig04.pdf}\par
+    \includegraphics[width=\linewidth]{fig04.png}\par
     \fontsize{10.5bp}{14bp}\selectfont
     \refstepcounter{figure}\label{fig:ore-top-surface}图\thefigure\quad 顶板高程的高斯 RBF 插值曲面\par
   \end{minipage}\hfill
   \begin{minipage}[t]{0.49\linewidth}
     \centering
-    \includegraphics[width=\linewidth]{fig05.pdf}\par
+    \includegraphics[width=\linewidth]{fig05.png}\par
     \fontsize{10.5bp}{14bp}\selectfont
     \refstepcounter{figure}\label{fig:ore-thickness-surface}图\thefigure\quad 矿体厚度的高斯 RBF 插值曲面\par
   \end{minipage}
@@ -592,7 +620,7 @@ RBF & 复化辛普森 & 2681.58 & 4225.06 & 641299 & 1.5178\\
 \firstlevel{1、问题描述}
 \begingroup
 \xeCJKsetup{CJKglue={\hskip 0pt minus 0.65bp}}
-某河流测站积累了不同日期的断面测量资料，包括测点位置、水深、垂线平均流速以及部分声学多普勒流速剖面仪（ADCP）的分层流速数据，同时记录了水位与断面流量。\par
+某河流测站积累了不同日期的断面测量资料，包括测点位置、水深、垂线平均流速以及部分声学多普勒流速剖面仪（ADCP）的分层流速数据，同时记录了水位与断面流量。\paperref{4}\par
 \endgroup
 \smallskip
 
@@ -702,7 +730,7 @@ $Q$ 的单位为 $\mathrm{m^3/s}$。该式给出分段线性模型的精确积�
 其中 $D$ 为过水断面，$B$ 为河宽。
 
 \modeltitle{流量计算误差与收敛阶比较}
-在相同断面和流速插值模型下，分别采用复化梯形公式、复化辛普森公式、高斯求积和样条积分计算流量。一维模型沿河宽积分，二维模型先沿水深、再沿河宽积分。
+在相同断面和流速插值模型下，分别采用复化梯形公式、复化辛普森公式、高斯求积和样条积分计算流量。\paperref{5}一维模型沿河宽积分，二维模型先沿水深、再沿河宽积分。
 
 以准确流量为 $Q_*$ 的参考算例检验四种方法。记积分步长为 $\Delta$ 时的结果为 $Q_\Delta$，逐次将步长减半，计算误差与收敛阶：
 \begin{equation}
@@ -744,7 +772,7 @@ $Q$ 的单位为 $\mathrm{m^3/s}$。该式给出分段线性模型的精确积�
 \modeltitle{时间验证与预测区间}
 按时间将数据分为训练集和验证集，用训练集拟合模型，用验证集比较预测流量与观测流量，计算均方根误差、平均绝对误差，并分析残差趋势。
 
-对训练数据分块重采样，重复拟合并加入残差，取预测流量的 $2.5\%$ 和 $97.5\%$ 分位数构成95\%预测区间。同时比较各模型在观测水位范围之外的外推结果。
+对训练数据分块重采样，重复拟合并加入残差，取预测流量的 $2.5\%$ 和 $97.5\%$ 分位数构成95\%预测区间。同时比较各模型在观测水位范围之外的外推结果。\paperref{6}
 
 \firstlevel{3、程序设计和实现}
 采用 NEON ARIK 测站的187条测次记录、4,171个人工测点和23,581个 ADCP 单元，使用 MATLAB 完成数据筛选、插值和积分。
@@ -891,4 +919,1447 @@ ADCP断面 & 48.408 & 51.125 & $[-53.739,\,144.273]$ \\
   \item 水位---流量模型对部分较大流量存在低估，可补充高水位样本改进拟合。
 \end{itemize}
 
+
+\clearpage
+\firstlevel{参考文献}
+\begingroup
+\raggedright\sloppy
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8bp}
+\urlstyle{same}
+\noindent\hangindent=2em\hangafter=1 [1] Karami G I. Orebit Synthetic Drillhole Datasets[DB/OL]. Orebit.id, 2026. \url{https://github.com/ghoziankarami/orebit-datasets}, 访问日期：2026-12-25.\par
+\noindent\hangindent=2em\hangafter=1 [2] Micchelli C A. Interpolation of scattered data: Distance matrices and conditionally positive definite functions[J]. Constructive Approximation, 1986, 2(1): 11--22. DOI: \url{10.1007/BF01893414}.\par
+\noindent\hangindent=2em\hangafter=1 [3] Metropolis N, Ulam S. The Monte Carlo method[J]. Journal of the American Statistical Association, 1949, 44(247): 335--341. DOI: \url{10.1080/01621459.1949.10483310}.\par
+\noindent\hangindent=2em\hangafter=1 [4] National Ecological Observatory Network (NEON). Discharge field collection (DP1.20048.001), RELEASE-2026[DB/OL]. 2026. \url{https://doi.org/10.48443/qxb5-9d50}, 访问日期：2026-12-25.\par
+\noindent\hangindent=2em\hangafter=1 [5] Trefethen L N. Is Gauss quadrature better than Clenshaw--Curtis?[J]. SIAM Review, 2008, 50(1): 67--87. DOI: \url{10.1137/060659831}.\par
+\noindent\hangindent=2em\hangafter=1 [6] Künsch H R. The jackknife and the bootstrap for general stationary observations[J]. The Annals of Statistics, 1989, 17(3): 1217--1241. DOI: \url{10.1214/aos/1176347265}.\par
+\endgroup
+\clearpage
+\XeTeXgenerateactualtext=1
+\firstlevel{附录}
+\begin{tcolorbox}[enhanced,breakable,colback=white,colframe=black,boxrule=0.4pt,arc=0pt,outer arc=0pt,left=4pt,right=4pt,top=4pt,bottom=4pt,before skip=0pt,after skip=0pt]
+\begin{MatlabCode}
+function result=q1_01
+root = fileparts(fileparts(mfilename('fullpath')));
+folder = fullfile(root, '数据集', 'data1');
+C = readtable(fullfile(folder,'collar.csv'), TextType='string');
+L = readtable(fullfile(folder,'litho.csv'), TextType='string');
+A = readtable(fullfile(folder,'assay.csv'), TextType='string');
+opt = struct('topScale',90, 'thicknessScale',65, ...
+    'attributeScale',[40 40 1.5], 'gridStep',10, 'heightStep',1);
+result = ore_model(C,L,A,opt);
+disp(result.summary)
+fprintf('凸包面积 %.2f m²，补全品位 %d 条，未钻穿孔 %d 个。\n', ...
+    result.hullArea,result.missingGrades,result.incompleteHoles);
+out = fullfile(root,'results');
+if ~isfolder(out), mkdir(out); end
+record_table(result.summary,fullfile(out,'q1_matlab_results.csv'));
+record_table(result.sections,fullfile(out,'q1_matlab_sections.csv'));
+end
+function result = ore_model(C,L,A,opt)
+if nargin<4, opt=struct; end
+defaults=struct('topScale',90,'thicknessScale',65, ...
+    'attributeScale',[40 40 1.5],'gridStep',10,'heightStep',1);
+names=fieldnames(defaults);
+for i=1:numel(names)
+    if ~isfield(opt,names{i}), opt.(names{i})=defaults.(names{i}); end
+    validateattributes(opt.(names{i}),{'double'},{'real','finite','positive'});
+end
+assert(numel(opt.attributeScale)==3,'属性尺度应为三个数。');
+if ~isfield(opt,'method'), opt.method='RBF'; end
+if ~isfield(opt,'verbose'), opt.verbose=true; end
+if ~isfield(opt,'prepareOnly'), opt.prepareOnly=false; end
+if ~isfield(opt,'gradeScale'), opt.gradeScale=opt.attributeScale; end
+if isfield(opt,'data')
+    data=opt.data; xy=data.xy; origin=data.origin; top=data.top;
+    thickness=data.thickness; complete=data.complete; depth=data.depth;
+    hole=data.hole; grade=data.grade; density=data.density;
+    valid=data.valid; originalGrade=data.originalGrade; layer=data.layer; A=data.A;
+else
+assert(numel(unique(C.BHID))==height(C),'钻孔编号重复。');
+[ok,hole] = ismember(A.BHID,C.BHID); assert(all(ok),'化验表存在未知钻孔。');
+layer = strings(height(A),1);
+for k=1:height(L)
+    take = A.BHID==L.BHID(k) & A.FROM>=L.FROM(k)-1e-8 & A.TO<=L.TO(k)+1e-8;
+    assert(all(layer(take)==""),'化验区间匹配了重复岩性记录。');
+    layer(take)=L.LITH(k);
+end
+assert(all(layer~=""),'存在跨岩性边界或未匹配的化验区间，请先分段。');
+keep = ismember(layer,["LIM","SAP"]);
+A=A(keep,:); layer=layer(keep); hole=hole(keep);
+xy=[C.XCOLLAR,C.YCOLLAR]; origin=min(xy); xy=xy-origin;
+a=zeros(height(C),1); b=a;
+for i=1:height(C)
+    rows=L.BHID==C.BHID(i) & ismember(L.LITH,["LIM","SAP"]);
+    assert(any(rows),'某钻孔缺少研究矿层。');
+    intervals=sortrows([L.FROM(rows),L.TO(rows)],1);
+    assert(all(abs(intervals(2:end,1)-intervals(1:end-1,2))<1e-8), ...
+        'LIM与SAP不连续，不能直接合并为单层。');
+    a(i)=intervals(1,1); b(i)=intervals(end,2);
+end
+top=C.ZCOLLAR-a; thickness=b-a; complete=b<C.TD-1e-8;
+assert(all(thickness>0) && any(complete),'无有效完整矿层厚度。');
+depth=(A.FROM+A.TO)/2; grade=A.NI_PCT/100; density=A.SG;
+valid=isfinite(grade); originalGrade=grade;
+assert(all(isfinite(density) & density>0),'密度存在缺失或非正值。');
+for j=find(~valid)'
+    same=find(valid & hole==hole(j) & layer==layer(j));
+    below=same(depth(same)>depth(j)); above=same(depth(same)<depth(j));
+    if ~isempty(above) && ~isempty(below)
+        [~,p]=max(depth(above)); [~,q]=min(depth(below));
+        u=above(p); v=below(q);
+        grade(j)=grade(u)+(grade(v)-grade(u))*(depth(j)-depth(u))/(depth(v)-depth(u));
+    elseif ~isempty(same)
+        [~,p]=min(abs(depth(same)-depth(j))); grade(j)=grade(same(p));
+    else
+        grade(j)=mean(originalGrade(valid & layer==layer(j)));
+    end
+end
+assert(all(isfinite(grade) & grade>=0 & grade<=1),'品位补全失败或超出范围。');
+data=struct('xy',xy,'origin',origin,'top',top,'thickness',thickness, ...
+    'complete',complete,'depth',depth,'hole',hole,'grade',grade, ...
+    'density',density,'valid',valid,'originalGrade',originalGrade, ...
+    'layer',layer,'A',A,'xyz',[xy(hole,:),C.ZCOLLAR(hole)-depth]);
+end
+if opt.prepareOnly, result=data; return; end
+fTop=fitField(xy,top,opt.topScale,opt.method);
+if ~isfield(opt,'data')
+    preliminary=fitRBF(xy(complete,:),thickness(complete),opt.thicknessScale);
+    thickness(~complete)=max(thickness(~complete),evalRBF(preliminary,xy(~complete,:)));
+end
+fH=fitField(xy,thickness,opt.thicknessScale,opt.method);
+xyz=data.xyz;
+fAttr=fitField(xyz,[density,grade],opt.attributeScale,opt.method);
+fGrade=[];
+if ~isequal(opt.gradeScale,opt.attributeScale)
+    fGrade=fitField(xyz,grade,opt.gradeScale,opt.method);
+end
+k=convhull(xy(:,1),xy(:,2)); hull=xy(k,:);
+[x,y]=meshgrid(0:opt.gridStep:max(xy(:,1)),0:opt.gridStep:max(xy(:,2)));
+in=inpolygon(x,y,hull(:,1),hull(:,2));
+points=unique([x(in),y(in);hull(1:end-1,:)],'rows');
+tri=delaunay(points); T=evalField(fTop,points);
+B=T-max(evalField(fH,points),0);
+lo=floor(min(B))-1; hi=ceil(max(T))+1;
+if isfield(opt,'zBounds')
+    assert(lo>=opt.zBounds(1) && hi<=opt.zBounds(2),'指定高程范围不足。');
+    lo=opt.zBounds(1); hi=opt.zBounds(2);
+end
+n=ceil((hi-lo)/opt.heightStep); n=n+mod(n,2);
+z=linspace(lo,hi,n+1)'; values=zeros(n+1,3);
+maxTop=max(T(tri),[],2); minBottom=min(B(tri),[],2);
+minAttr=[inf inf]; maxAttr=[-inf -inf];
+for j=1:numel(z)
+    active=find(maxTop>=z(j) & minBottom<=z(j));
+    center=zeros(numel(active),2); area=zeros(numel(active),1); count=0;
+    for r=active'
+        ids=tri(r,:); p=[points(ids,:),T(ids),B(ids)];
+        p=clipHeight(p,3,z(j),1);  % T >= z
+        p=clipHeight(p,4,z(j),-1); % B <= z
+        if size(p,1)<3, continue; end
+        [ar,c]=polygonMoment(p(:,1:2));
+        if ar<1e-10, continue; end
+        count=count+1; area(count)=ar; center(count,:)=c;
+    end
+    area=area(1:count); center=center(1:count,:);
+    if count>0
+        if strcmpi(opt.method,'RBF')
+            w=gaussian(center,xy,opt.attributeScale(1:2));
+            vz=exp(-((z(j)-xyz(:,3))/opt.attributeScale(3)).^2);
+            attr=zeros(count,2);
+            for c=1:2
+                column=accumarray(hole,vz.*fAttr.coef(:,c),[height(C),1]);
+                attr(:,c)=fAttr.mean(c)+w*column;
+            end
+            if ~isempty(fGrade)
+                wg=gaussian(center,xy,opt.gradeScale(1:2));
+                vzg=exp(-((z(j)-xyz(:,3))/opt.gradeScale(3)).^2);
+                attr(:,2)=fGrade.mean+wg*accumarray(hole,vzg.*fGrade.coef,[height(C),1]);
+            end
+        else
+            attr=evalField(fAttr,[center,repmat(z(j),count,1)]);
+            if ~isempty(fGrade)
+                attr(:,2)=evalField(fGrade,[center,repmat(z(j),count,1)]);
+            end
+        end
+        minAttr=min(minAttr,min(attr,[],1)); maxAttr=max(maxAttr,max(attr,[],1));
+        values(j,:)=[sum(area),area'*attr(:,1),area'*(attr(:,1).*attr(:,2))];
+    end
+    if opt.verbose && mod(j,50)==0, fprintf('截面 %d / %d\n',j,numel(z)); end
+end
+trap=trapz(z,values,1); dz=z(2)-z(1);
+simp=dz/3*(values(1,:)+values(end,:)+4*sum(values(2:2:end-1,:),1)+2*sum(values(3:2:end-2,:),1));
+v=[trap;simp];
+result.summary=table(["Trapezoid";"Simpson"],v(:,1),v(:,2),v(:,3),100*v(:,3)./v(:,2), ...
+    VariableNames={'Method','Volume_m3','Mass_t','Nickel_t','MeanGrade_pct'});
+result.sections=array2table([z,values],VariableNames={'Elevation_m','Area_m2','MassPerHeight_t_m','NickelPerHeight_t_m'});
+result.hullArea=polyarea(hull(:,1),hull(:,2));
+result.missingGrades=sum(~valid); result.incompleteHoles=sum(~complete);
+result.attributeRange=[minAttr;maxAttr]; result.origin=origin;
+result.fitResidual=[fTop.residual,fH.residual,fAttr.residual];
+data.thickness=thickness; result.data=data;
+result.zBounds=[lo hi];
+result.gridStep=opt.gridStep; result.heightStep=dz;
+result.filledSamples=table(A.BHID,A.FROM,A.TO,layer,originalGrade,grade, ...
+    VariableNames={'BHID','FROM','TO','Layer','OriginalGrade','FilledGrade'});
+if minAttr(1)<=0 || minAttr(2)<0 || maxAttr(2)>1
+    warning('q1:Nonphysical','全局RBF出现非物理属性值，结果未作裁剪，请检查attributeRange。');
+end
+end
+function model=fitRBF(x,y,scale)
+persistent cache
+if isempty(cache), cache={}; end
+hit=0;
+for j=1:numel(cache)
+    if isequal(cache{j}.x,x) && isequal(cache{j}.scale,scale), hit=j; break; end
+end
+if hit>0
+    R=cache{hit}.R;
+else
+    K=gaussian(x,x,scale); [R,flag]=chol(K,'lower');
+    assert(flag==0,'RBF矩阵非正定，请检查重复样本或尺度参数。');
+    if numel(cache)>=5, cache(1)=[]; end
+    cache{end+1}=struct('x',x,'scale',scale,'R',R);
+end
+model.x=x; model.scale=scale; model.mean=mean(y,1);
+model.coef=R'\(R\(y-model.mean));
+model.residual=max(abs(R*(R'*model.coef)+model.mean-y),[],1);
+assert(all(model.residual<1e-6),'RBF插值残差过大。');
+end
+function y=evalRBF(model,q)
+y=zeros(size(q,1),size(model.coef,2));
+for i=1:1000:size(q,1)
+    ids=i:min(i+999,size(q,1));
+    y(ids,:)=model.mean+gaussian(q(ids,:),model.x,model.scale)*model.coef;
+end
+end
+function K=gaussian(x,y,scale)
+x=x./scale; y=y./scale;
+d=zeros(size(x,1),size(y,1));
+for c=1:size(x,2), d=d+(x(:,c)-y(:,c)').^2; end
+K=exp(-d);
+end
+function out=clipHeight(p,col,z,sign)
+out=zeros(0,4);
+if isempty(p), return; end
+for i=1:size(p,1)
+    a=p(i,:); b=p(mod(i,size(p,1))+1,:);
+    fa=sign*(a(col)-z); fb=sign*(b(col)-z);
+    if fa>=0, out(end+1,:)=a; end %#ok<AGROW>
+    if (fa>=0)~=(fb>=0)
+        out(end+1,:)=a+fa/(fa-fb)*(b-a); %#ok<AGROW>
+    end
+end
+end
+function [area,center]=polygonMoment(p)
+q=p([2:end 1],:); cross=p(:,1).*q(:,2)-q(:,1).*p(:,2);
+s=sum(cross); area=abs(s)/2;
+if area<1e-10, center=[0 0]; else, center=sum((p+q).*cross,1)/(3*s); end
+end
+function model=fitField(x,y,scale,method)
+if strcmpi(method,'RBF')
+    model=fitRBF(x,y,scale); model.method='RBF';
+else
+    assert(strcmpi(method,'IDW'),'未知插值方法。');
+    model=struct('x',x,'values',y,'scale',scale,'method','IDW','residual',zeros(1,size(y,2)));
+end
+end
+function y=evalField(model,q)
+if strcmpi(model.method,'RBF'), y=evalRBF(model,q); return; end
+y=zeros(size(q,1),size(model.values,2));
+for i=1:256:size(q,1)
+    ids=i:min(i+255,size(q,1)); d=zeros(numel(ids),size(model.x,1));
+    scale=model.scale+zeros(1,size(q,2));
+    for c=1:size(q,2)
+        d=d+((q(ids,c)-model.x(:,c)')/scale(c)).^2;
+    end
+    w=1./max(d,1e-24); center=mean(model.values,1);
+    prediction=center+(w*(model.values-center))./sum(w,2);
+    [dist,nearest]=min(d,[],2); exact=dist<1e-24;
+    prediction(exact,:)=model.values(nearest(exact),:);
+    y(ids,:)=prediction;
+end
+end
+function record_table(T,filename,varargin)
+root=fileparts(fileparts(mfilename('fullpath')));
+[~,program]=fileparts(mfilename('fullpath'));
+target=fullfile(root,'results',[program '.csv']);
+[~,section]=fileparts(filename);
+N=height(T)*width(T); rows=strings(N,5); cursor=0;
+for col=1:width(T)
+    value=T.(T.Properties.VariableNames{col});
+    kind="text";if isnumeric(value),kind="numeric";elseif islogical(value),kind="logical";end
+    for row=1:height(T)
+        cursor=cursor+1;
+        if kind=="numeric", text=compose('%.17g',value(row));
+        else, text=string(value(row,:));end
+        rows(cursor,:)=[string(section),string(row),string(T.Properties.VariableNames{col}),join(text,','),kind];
+    end
+end
+header={'Result','Row','Field','Value','Type'};
+if isfile(target)
+    options=detectImportOptions(target,'TextType','string');options=setvartype(options,'string');
+    old=readtable(target,options); old=string(table2cell(old));
+    old=old(old(:,1)~=string(section),:);rows=[old;rows];
+end
+writecell([header;cellstr(rows)],target,'Encoding','UTF-8');
+end
+function output=q1_02(N)
+if nargin<1, N=100; end
+validateattributes(N,{'numeric'},{'scalar','integer','>=',2});
+maxNumCompThreads(4); rng(20261221,'twister');
+root=fileparts(fileparts(mfilename('fullpath'))); out=fullfile(root,'results');
+if ~isfolder(out), mkdir(out); end
+folder=fullfile(root,'数据集','data1');
+C=readtable(fullfile(folder,'collar.csv'),TextType='string');
+L=readtable(fullfile(folder,'litho.csv'),TextType='string');
+A=readtable(fullfile(folder,'assay.csv'),TextType='string');
+d=ore_model(C,L,A,struct('prepareOnly',true));
+fold=zeros(height(C),1); fold(randperm(height(C)))=mod(0:height(C)-1,5)+1;
+features={d.xy,d.xy(d.complete,:),d.xyz,d.xyz(d.valid,:)};
+values={d.top,d.thickness(d.complete),d.density,d.originalGrade(d.valid)};
+groups={(1:height(C))',find(d.complete),d.hole,d.hole(d.valid)};
+candidates={[60;90;120;150],[40;65;90;120], ...
+    [40 40 1.5;40 40 2.5;80 80 1.5;80 80 2.5], ...
+    [40 40 1.5;40 40 2.5;80 80 1.5;80 80 2.5]};
+names=["Top";"Thickness";"Density";"GradeFraction"];
+cv=[]; scales=cell(4,1); errors=cell(4,1);
+if isempty(cv)
+    metrics=zeros(4,3); records=cell(4,1);
+    for v=1:4
+        fprintf('\n交叉验证 %s（%d个有效样本）\n',names(v),numel(values{v}));
+        [errors{v},scales{v},records{v}]=nestedCV(features{v},values{v},fold(groups{v}),candidates{v});
+        metrics(v,:)=[sqrt(mean(errors{v}.^2)),mean(errors{v}),std(errors{v})];
+    end
+    cv=table(names,metrics(:,1),metrics(:,2),metrics(:,3), ...
+        VariableNames={'Variable','RMSE','MeanError','ErrorStd'});
+end
+record_table(cv,fullfile(out,'cross_validation.csv')); disp(cv)
+opt=struct('topScale',scales{1},'thicknessScale',scales{2}, ...
+    'attributeScale',scales{3},'gradeScale',scales{4},'gridStep',20,'heightStep',2,'verbose',false);
+base=ore_model(C,L,A,opt); d=base.data; opt.data=d;
+record_table(base.summary,fullfile(out,'baseline.csv'));
+savedState=rng; rng(20261222,'twister');
+valid=find(d.valid); masked=valid(randperm(numel(valid),max(30,round(0.1*numel(valid)))));
+observed=d.originalGrade; observed(masked)=nan;
+[filled,how]=fillGrade(observed,d.hole,d.layer,d.depth);
+imputeError=filled(masked)-d.originalGrade(masked);
+gradeSigma=std(imputeError); sigmaByMethod=repmat(gradeSigma,3,1);
+for t=1:3
+    e=imputeError(how(masked)==t); if numel(e)>=2, sigmaByMethod(t)=std(e); end
+end
+[~,originalMethod]=fillGrade(d.originalGrade,d.hole,d.layer,d.depth);
+complete=find(d.complete); maskedH=complete(randperm(numel(complete),max(10,round(.1*numel(complete)))));
+trainH=setdiff(complete,maskedH);
+predH=rbfPredict(d.xy(trainH,:),d.thickness(trainH),d.xy(maskedH,:),scales{2});
+thicknessSigma=std(predH-d.thickness(maskedH)); rng(savedState);
+sigma=struct('top',cv.ErrorStd(1)*ones(size(d.top)), ...
+    'thickness',cv.ErrorStd(2)*ones(size(d.thickness)), ...
+    'density',cv.ErrorStd(3)*ones(size(d.density)), ...
+    'grade',cv.ErrorStd(4)*ones(size(d.grade)));
+sigma.thickness(~d.complete)=thicknessSigma;
+missing=find(~d.valid);
+for j=missing', sigma.grade(j)=sigmaByMethod(originalMethod(j)); end
+imputation=table(["GradeLinear";"GradeNearest";"GradeLayerMean";"Thickness"], ...
+    [sigmaByMethod;thicknessSigma],VariableNames={'Method','ErrorStd'});
+record_table(imputation,fullfile(out,'imputation_error.csv'));
+original=ore_model(C,L,A,struct('prepareOnly',true));
+lower=zeros(size(d.thickness)); lower(~d.complete)=original.thickness(~d.complete);
+mc=nan(N,3); diagnostics=nan(N,4); rng(20261223,'twister');
+start=1;
+fprintf('\n蒙特卡洛模拟 N=%d，网格20 m，高程步长2 m\n',N);
+for k=start:N
+    draw=d;
+    draw.top=d.top+sigma.top.*randn(size(d.top));
+    draw.thickness=drawBounded(d.thickness,sigma.thickness,max(lower,realmin),inf);
+    draw.density=drawBounded(d.density,sigma.density,realmin,inf);
+    draw.grade=drawBounded(d.grade,sigma.grade,0,1);
+    options=opt; options.data=draw;
+    r=ore_model(C,L,A,options);
+    mc(k,:)=r.summary{2,2:4};
+    diagnostics(k,:)=[r.attributeRange(1,:),r.attributeRange(2,:)];
+    if mod(k,5)==0 || k==N, fprintf('已完成 %d/%d 次\n',k,N); end
+end
+limits=percentile(mc,[.025 .975]);
+summary=table(["Volume_m3";"Mass_t";"Nickel_t"],mean(mc,1)',std(mc,0,1)', ...
+    limits(1,:)',limits(2,:)',std(mc,0,1)'/sqrt(N), ...
+    VariableNames={'Quantity','Mean','Std','Lower95','Upper95','MeanMCSE'});
+record_table(summary,fullfile(out,'uncertainty.csv'));
+record_table(array2table(mc,VariableNames={'Volume_m3','Mass_t','Nickel_t'}),fullfile(out,'mc_samples.csv'));
+record_table(array2table(diagnostics,VariableNames={'MinDensity','MinGrade','MaxDensity','MaxGrade'}),fullfile(out,'mc_attribute_ranges.csv'));
+fprintf('\n积分加密检验\n');
+fineopt=opt; fineopt.gridStep=5; fineopt.heightStep=.5;
+fine=ore_model(C,L,A,fineopt);
+bounds=fine.zBounds+[-10 10];
+configs=[20 .5;10 .5;5 .5;5 2;5 1]; refinements=cell(5,1); rows=[];
+for j=1:size(configs,1)
+    o=opt; o.gridStep=configs(j,1); o.heightStep=configs(j,2); o.zBounds=bounds;
+    refinements{j}=ore_model(C,L,A,o); r=refinements{j};
+    rows=[rows;repmat(configs(j,:),2,1),r.summary{:,2:4}]; %#ok<AGROW>
+    fprintf('完成网格%g m，高程步长%g m\n',configs(j,:));
+end
+refinement=array2table(rows,VariableNames={'GridStep_m','HeightStep_m','Volume_m3','Mass_t','Nickel_t'});
+refinement.Method=repmat(["Trapezoid";"Simpson"],5,1);
+record_table(refinement,fullfile(out,'refinement.csv'));
+orders=zeros(4,5); row=0;
+for mode=1:2
+    if mode==1, ids=[1 2 3]; else, ids=[4 5 3]; end
+    for method=1:2
+        vals=cellfun(@(i)i.summary{method,2},refinements(ids));
+        d1=vals(1)-vals(2); d2=vals(2)-vals(3); row=row+1;
+        orders(row,:)=[mode,method,d1,d2,log2(abs(d1/d2))];
+    end
+end
+orderTable=array2table(orders,VariableNames={'Axis_1Grid_2Height','Method_1Trap_2Simpson','CoarseDifference','FineDifference','ApparentOrder'});
+record_table(orderTable,fullfile(out,'apparent_orders.csv'));
+fprintf('\nRBF / IDW 对比\n');
+compareopt=opt; compareopt.gridStep=10; compareopt.heightStep=1;
+rbf=ore_model(C,L,A,compareopt); compareopt.method='IDW'; idw=ore_model(C,L,A,compareopt);
+shared=[min(rbf.zBounds(1),idw.zBounds(1)),max(rbf.zBounds(2),idw.zBounds(2))];
+compareopt.zBounds=shared;
+if ~isequal(idw.zBounds,shared), idw=ore_model(C,L,A,compareopt); end
+compareopt.method='RBF'; if ~isequal(rbf.zBounds,shared), rbf=ore_model(C,L,A,compareopt); end
+comparison=[rbf.summary;idw.summary]; comparison.Interpolator=["RBF";"RBF";"IDW";"IDW"];
+record_table(comparison,fullfile(out,'rbf_idw.csv'));
+output=struct('cv',cv,'scales',{scales},'sigma',sigma,'N',N,'uncertainty',summary, ...
+    'refinement',refinement,'orders',orderTable,'comparison',comparison,'diagnostics',diagnostics);
+disp(summary); disp(comparison);
+fprintf('子问题二已全部完成，输出目录 %s\n',out);
+end
+function [error,scale,record]=nestedCV(x,y,fold,candidates)
+c=size(candidates,1); inner=inf(5,c); predictions=nan(numel(y),c);
+for k=1:c
+    K=kernel(x,x,candidates(k,:));
+    for f=1:5
+        test=fold==f; tuning=fold==mod(f,5)+1; train=~test;
+        core=train & ~tuning;
+        try
+            alpha=solve(K(core,core),y(core));
+            predicted=mean(y(core))+K(tuning,core)*alpha;
+            inner(f,k)=mean((predicted-y(tuning)).^2);
+            alpha=solve(K(train,train),y(train));
+            predictions(test,k)=mean(y(train))+K(test,train)*alpha;
+        catch e
+            warning('q2:Candidate','候选参数失败: %s',e.message);
+        end
+    end
+    fprintf('候选尺度 %s 验证完成\n',mat2str(candidates(k,:)));
+end
+error=nan(size(y));
+for f=1:5
+    [score,k]=min(inner(f,:)); assert(isfinite(score),'所有候选参数均失败。');
+    test=fold==f; error(test)=predictions(test,k)-y(test);
+end
+assert(all(isfinite(error)),'交叉验证预测不完整。');
+score=mean((predictions-y).^2,1); score(~isfinite(score))=inf;
+[~,k]=min(score); scale=candidates(k,:);
+record=struct('innerMSE',inner,'candidateCV',score,'chosenScale',scale);
+end
+function alpha=solve(K,y)
+[R,p]=chol(K,'lower'); assert(p==0,'RBF矩阵非正定。');
+alpha=R'\(R\(y-mean(y)));
+end
+function pred=rbfPredict(x,y,q,scale)
+alpha=solve(kernel(x,x,scale),y); pred=mean(y)+kernel(q,x,scale)*alpha;
+end
+function K=kernel(x,y,scale)
+x=x./scale; y=y./scale; d=zeros(size(x,1),size(y,1));
+for k=1:size(x,2), d=d+(x(:,k)-y(:,k)').^2; end
+K=exp(-d);
+end
+function [g,method]=fillGrade(g,hole,layer,depth)
+valid=isfinite(g); source=g; method=zeros(size(g));
+for j=find(~valid)'
+    same=find(valid & hole==hole(j) & layer==layer(j));
+    up=same(depth(same)<depth(j)); down=same(depth(same)>depth(j));
+    if ~isempty(up) && ~isempty(down)
+        [~,u]=max(depth(up)); [~,v]=min(depth(down)); a=up(u); b=down(v);
+        g(j)=source(a)+(source(b)-source(a))*(depth(j)-depth(a))/(depth(b)-depth(a)); method(j)=1;
+    elseif ~isempty(same)
+        [~,k]=min(abs(depth(same)-depth(j))); g(j)=source(same(k)); method(j)=2;
+    else
+        g(j)=mean(source(valid & layer==layer(j))); method(j)=3;
+    end
+end
+assert(all(isfinite(g)),'同层无可用于补全的数据。');
+end
+function x=drawBounded(mu,sigma,lo,hi)
+x=mu+sigma.*randn(size(mu)); bad=x<lo | x>hi;
+while any(bad)
+    x(bad)=mu(bad)+sigma(bad).*randn(sum(bad),1);
+    bad=x<lo | x>hi;
+end
+end
+function q=percentile(x,p)
+x=sort(x,1); q=zeros(numel(p),size(x,2));
+for j=1:numel(p)
+    rank=1+(size(x,1)-1)*p(j); a=floor(rank); b=ceil(rank);
+    q(j,:)=x(a,:)+(rank-a)*(x(b,:)-x(a,:));
+end
+end
+function result = ore_model(C,L,A,opt)
+if nargin<4, opt=struct; end
+defaults=struct('topScale',90,'thicknessScale',65, ...
+    'attributeScale',[40 40 1.5],'gridStep',10,'heightStep',1);
+names=fieldnames(defaults);
+for i=1:numel(names)
+    if ~isfield(opt,names{i}), opt.(names{i})=defaults.(names{i}); end
+    validateattributes(opt.(names{i}),{'double'},{'real','finite','positive'});
+end
+assert(numel(opt.attributeScale)==3,'属性尺度应为三个数。');
+if ~isfield(opt,'method'), opt.method='RBF'; end
+if ~isfield(opt,'verbose'), opt.verbose=true; end
+if ~isfield(opt,'prepareOnly'), opt.prepareOnly=false; end
+if ~isfield(opt,'gradeScale'), opt.gradeScale=opt.attributeScale; end
+if isfield(opt,'data')
+    data=opt.data; xy=data.xy; origin=data.origin; top=data.top;
+    thickness=data.thickness; complete=data.complete; depth=data.depth;
+    hole=data.hole; grade=data.grade; density=data.density;
+    valid=data.valid; originalGrade=data.originalGrade; layer=data.layer; A=data.A;
+else
+assert(numel(unique(C.BHID))==height(C),'钻孔编号重复。');
+[ok,hole] = ismember(A.BHID,C.BHID); assert(all(ok),'化验表存在未知钻孔。');
+layer = strings(height(A),1);
+for k=1:height(L)
+    take = A.BHID==L.BHID(k) & A.FROM>=L.FROM(k)-1e-8 & A.TO<=L.TO(k)+1e-8;
+    assert(all(layer(take)==""),'化验区间匹配了重复岩性记录。');
+    layer(take)=L.LITH(k);
+end
+assert(all(layer~=""),'存在跨岩性边界或未匹配的化验区间，请先分段。');
+keep = ismember(layer,["LIM","SAP"]);
+A=A(keep,:); layer=layer(keep); hole=hole(keep);
+xy=[C.XCOLLAR,C.YCOLLAR]; origin=min(xy); xy=xy-origin;
+a=zeros(height(C),1); b=a;
+for i=1:height(C)
+    rows=L.BHID==C.BHID(i) & ismember(L.LITH,["LIM","SAP"]);
+    assert(any(rows),'某钻孔缺少研究矿层。');
+    intervals=sortrows([L.FROM(rows),L.TO(rows)],1);
+    assert(all(abs(intervals(2:end,1)-intervals(1:end-1,2))<1e-8), ...
+        'LIM与SAP不连续，不能直接合并为单层。');
+    a(i)=intervals(1,1); b(i)=intervals(end,2);
+end
+top=C.ZCOLLAR-a; thickness=b-a; complete=b<C.TD-1e-8;
+assert(all(thickness>0) && any(complete),'无有效完整矿层厚度。');
+depth=(A.FROM+A.TO)/2; grade=A.NI_PCT/100; density=A.SG;
+valid=isfinite(grade); originalGrade=grade;
+assert(all(isfinite(density) & density>0),'密度存在缺失或非正值。');
+for j=find(~valid)'
+    same=find(valid & hole==hole(j) & layer==layer(j));
+    below=same(depth(same)>depth(j)); above=same(depth(same)<depth(j));
+    if ~isempty(above) && ~isempty(below)
+        [~,p]=max(depth(above)); [~,q]=min(depth(below));
+        u=above(p); v=below(q);
+        grade(j)=grade(u)+(grade(v)-grade(u))*(depth(j)-depth(u))/(depth(v)-depth(u));
+    elseif ~isempty(same)
+        [~,p]=min(abs(depth(same)-depth(j))); grade(j)=grade(same(p));
+    else
+        grade(j)=mean(originalGrade(valid & layer==layer(j)));
+    end
+end
+assert(all(isfinite(grade) & grade>=0 & grade<=1),'品位补全失败或超出范围。');
+data=struct('xy',xy,'origin',origin,'top',top,'thickness',thickness, ...
+    'complete',complete,'depth',depth,'hole',hole,'grade',grade, ...
+    'density',density,'valid',valid,'originalGrade',originalGrade, ...
+    'layer',layer,'A',A,'xyz',[xy(hole,:),C.ZCOLLAR(hole)-depth]);
+end
+if opt.prepareOnly, result=data; return; end
+fTop=fitField(xy,top,opt.topScale,opt.method);
+if ~isfield(opt,'data')
+    preliminary=fitRBF(xy(complete,:),thickness(complete),opt.thicknessScale);
+    thickness(~complete)=max(thickness(~complete),evalRBF(preliminary,xy(~complete,:)));
+end
+fH=fitField(xy,thickness,opt.thicknessScale,opt.method);
+xyz=data.xyz;
+fAttr=fitField(xyz,[density,grade],opt.attributeScale,opt.method);
+fGrade=[];
+if ~isequal(opt.gradeScale,opt.attributeScale)
+    fGrade=fitField(xyz,grade,opt.gradeScale,opt.method);
+end
+k=convhull(xy(:,1),xy(:,2)); hull=xy(k,:);
+[x,y]=meshgrid(0:opt.gridStep:max(xy(:,1)),0:opt.gridStep:max(xy(:,2)));
+in=inpolygon(x,y,hull(:,1),hull(:,2));
+points=unique([x(in),y(in);hull(1:end-1,:)],'rows');
+tri=delaunay(points); T=evalField(fTop,points);
+B=T-max(evalField(fH,points),0);
+lo=floor(min(B))-1; hi=ceil(max(T))+1;
+if isfield(opt,'zBounds')
+    assert(lo>=opt.zBounds(1) && hi<=opt.zBounds(2),'指定高程范围不足。');
+    lo=opt.zBounds(1); hi=opt.zBounds(2);
+end
+n=ceil((hi-lo)/opt.heightStep); n=n+mod(n,2);
+z=linspace(lo,hi,n+1)'; values=zeros(n+1,3);
+maxTop=max(T(tri),[],2); minBottom=min(B(tri),[],2);
+minAttr=[inf inf]; maxAttr=[-inf -inf];
+for j=1:numel(z)
+    active=find(maxTop>=z(j) & minBottom<=z(j));
+    center=zeros(numel(active),2); area=zeros(numel(active),1); count=0;
+    for r=active'
+        ids=tri(r,:); p=[points(ids,:),T(ids),B(ids)];
+        p=clipHeight(p,3,z(j),1);  % T >= z
+        p=clipHeight(p,4,z(j),-1); % B <= z
+        if size(p,1)<3, continue; end
+        [ar,c]=polygonMoment(p(:,1:2));
+        if ar<1e-10, continue; end
+        count=count+1; area(count)=ar; center(count,:)=c;
+    end
+    area=area(1:count); center=center(1:count,:);
+    if count>0
+        if strcmpi(opt.method,'RBF')
+            w=gaussian(center,xy,opt.attributeScale(1:2));
+            vz=exp(-((z(j)-xyz(:,3))/opt.attributeScale(3)).^2);
+            attr=zeros(count,2);
+            for c=1:2
+                column=accumarray(hole,vz.*fAttr.coef(:,c),[height(C),1]);
+                attr(:,c)=fAttr.mean(c)+w*column;
+            end
+            if ~isempty(fGrade)
+                wg=gaussian(center,xy,opt.gradeScale(1:2));
+                vzg=exp(-((z(j)-xyz(:,3))/opt.gradeScale(3)).^2);
+                attr(:,2)=fGrade.mean+wg*accumarray(hole,vzg.*fGrade.coef,[height(C),1]);
+            end
+        else
+            attr=evalField(fAttr,[center,repmat(z(j),count,1)]);
+            if ~isempty(fGrade)
+                attr(:,2)=evalField(fGrade,[center,repmat(z(j),count,1)]);
+            end
+        end
+        minAttr=min(minAttr,min(attr,[],1)); maxAttr=max(maxAttr,max(attr,[],1));
+        values(j,:)=[sum(area),area'*attr(:,1),area'*(attr(:,1).*attr(:,2))];
+    end
+    if opt.verbose && mod(j,50)==0, fprintf('截面 %d / %d\n',j,numel(z)); end
+end
+trap=trapz(z,values,1); dz=z(2)-z(1);
+simp=dz/3*(values(1,:)+values(end,:)+4*sum(values(2:2:end-1,:),1)+2*sum(values(3:2:end-2,:),1));
+v=[trap;simp];
+result.summary=table(["Trapezoid";"Simpson"],v(:,1),v(:,2),v(:,3),100*v(:,3)./v(:,2), ...
+    VariableNames={'Method','Volume_m3','Mass_t','Nickel_t','MeanGrade_pct'});
+result.sections=array2table([z,values],VariableNames={'Elevation_m','Area_m2','MassPerHeight_t_m','NickelPerHeight_t_m'});
+result.hullArea=polyarea(hull(:,1),hull(:,2));
+result.missingGrades=sum(~valid); result.incompleteHoles=sum(~complete);
+result.attributeRange=[minAttr;maxAttr]; result.origin=origin;
+result.fitResidual=[fTop.residual,fH.residual,fAttr.residual];
+data.thickness=thickness; result.data=data;
+result.zBounds=[lo hi];
+result.gridStep=opt.gridStep; result.heightStep=dz;
+result.filledSamples=table(A.BHID,A.FROM,A.TO,layer,originalGrade,grade, ...
+    VariableNames={'BHID','FROM','TO','Layer','OriginalGrade','FilledGrade'});
+if minAttr(1)<=0 || minAttr(2)<0 || maxAttr(2)>1
+    warning('q1:Nonphysical','全局RBF出现非物理属性值，结果未作裁剪，请检查attributeRange。');
+end
+end
+function model=fitRBF(x,y,scale)
+persistent cache
+if isempty(cache), cache={}; end
+hit=0;
+for j=1:numel(cache)
+    if isequal(cache{j}.x,x) && isequal(cache{j}.scale,scale), hit=j; break; end
+end
+if hit>0
+    R=cache{hit}.R;
+else
+    K=gaussian(x,x,scale); [R,flag]=chol(K,'lower');
+    assert(flag==0,'RBF矩阵非正定，请检查重复样本或尺度参数。');
+    if numel(cache)>=5, cache(1)=[]; end
+    cache{end+1}=struct('x',x,'scale',scale,'R',R);
+end
+model.x=x; model.scale=scale; model.mean=mean(y,1);
+model.coef=R'\(R\(y-model.mean));
+model.residual=max(abs(R*(R'*model.coef)+model.mean-y),[],1);
+assert(all(model.residual<1e-6),'RBF插值残差过大。');
+end
+function y=evalRBF(model,q)
+y=zeros(size(q,1),size(model.coef,2));
+for i=1:1000:size(q,1)
+    ids=i:min(i+999,size(q,1));
+    y(ids,:)=model.mean+gaussian(q(ids,:),model.x,model.scale)*model.coef;
+end
+end
+function K=gaussian(x,y,scale)
+x=x./scale; y=y./scale;
+d=zeros(size(x,1),size(y,1));
+for c=1:size(x,2), d=d+(x(:,c)-y(:,c)').^2; end
+K=exp(-d);
+end
+function out=clipHeight(p,col,z,sign)
+out=zeros(0,4);
+if isempty(p), return; end
+for i=1:size(p,1)
+    a=p(i,:); b=p(mod(i,size(p,1))+1,:);
+    fa=sign*(a(col)-z); fb=sign*(b(col)-z);
+    if fa>=0, out(end+1,:)=a; end %#ok<AGROW>
+    if (fa>=0)~=(fb>=0)
+        out(end+1,:)=a+fa/(fa-fb)*(b-a); %#ok<AGROW>
+    end
+end
+end
+function [area,center]=polygonMoment(p)
+q=p([2:end 1],:); cross=p(:,1).*q(:,2)-q(:,1).*p(:,2);
+s=sum(cross); area=abs(s)/2;
+if area<1e-10, center=[0 0]; else, center=sum((p+q).*cross,1)/(3*s); end
+end
+function model=fitField(x,y,scale,method)
+if strcmpi(method,'RBF')
+    model=fitRBF(x,y,scale); model.method='RBF';
+else
+    assert(strcmpi(method,'IDW'),'未知插值方法。');
+    model=struct('x',x,'values',y,'scale',scale,'method','IDW','residual',zeros(1,size(y,2)));
+end
+end
+function y=evalField(model,q)
+if strcmpi(model.method,'RBF'), y=evalRBF(model,q); return; end
+y=zeros(size(q,1),size(model.values,2));
+for i=1:256:size(q,1)
+    ids=i:min(i+255,size(q,1)); d=zeros(numel(ids),size(model.x,1));
+    scale=model.scale+zeros(1,size(q,2));
+    for c=1:size(q,2)
+        d=d+((q(ids,c)-model.x(:,c)')/scale(c)).^2;
+    end
+    w=1./max(d,1e-24); center=mean(model.values,1);
+    prediction=center+(w*(model.values-center))./sum(w,2);
+    [dist,nearest]=min(d,[],2); exact=dist<1e-24;
+    prediction(exact,:)=model.values(nearest(exact),:);
+    y(ids,:)=prediction;
+end
+end
+function record_table(T,filename,varargin)
+root=fileparts(fileparts(mfilename('fullpath')));
+[~,program]=fileparts(mfilename('fullpath'));
+target=fullfile(root,'results',[program '.csv']);
+[~,section]=fileparts(filename);
+N=height(T)*width(T); rows=strings(N,5); cursor=0;
+for col=1:width(T)
+    value=T.(T.Properties.VariableNames{col});
+    kind="text";if isnumeric(value),kind="numeric";elseif islogical(value),kind="logical";end
+    for row=1:height(T)
+        cursor=cursor+1;
+        if kind=="numeric", text=compose('%.17g',value(row));
+        else, text=string(value(row,:));end
+        rows(cursor,:)=[string(section),string(row),string(T.Properties.VariableNames{col}),join(text,','),kind];
+    end
+end
+header={'Result','Row','Field','Value','Type'};
+if isfile(target)
+    options=detectImportOptions(target,'TextType','string');options=setvartype(options,'string');
+    old=readtable(target,options); old=string(table2cell(old));
+    old=old(old(:,1)~=string(section),:);rows=[old;rows];
+end
+writecell([header;cellstr(rows)],target,'Encoding','UTF-8');
+end
+function R=q2_01
+root=fileparts(fileparts(mfilename('fullpath')));out=fullfile(root,'results');
+if ~isfolder(out),mkdir(out);end
+rng(20261223,'twister');
+S=readtable(fullfile(root,'数据集','data2','surveys.csv'),'TextType','string','Delimiter',',','ReadVariableNames',true,'NumHeaderLines',0,'Encoding','UTF-8');
+P=readtable(fullfile(root,'数据集','data2','cross_section_points.csv'),'TextType','string','Delimiter',',','ReadVariableNames',true,'NumHeaderLines',0,'Encoding','UTF-8');
+A=readtable(fullfile(root,'数据集','data2','adcp_cells.csv'),'TextType','string','Delimiter',',','ReadVariableNames',true,'NumHeaderLines',0,'Encoding','UTF-8');
+assert(numel(unique(S.survey_id))==height(S));
+assert(all(ismember(P.survey_id,S.survey_id)) && all(ismember(A.survey_id,S.survey_id)));
+R=river_matlab_q1(S,P,A,out);
+fprintf("q2_01 完成。\n");
+end
+function R=river_matlab_q1(S,P,A,out)
+methods=["Trapezoid","Simpson","Gauss","Spline"];rows={};audit={};
+hand=containers.Map;boats=containers.Map;ids=unique(P.survey_id);
+for k=1:numel(ids)
+ t=sortrows(P(P.survey_id==ids(k),:),'distance_m');
+ d=struct('x',t.distance_m-t.distance_m(1),'h',t.depth_m,'v',t.mean_velocity_mps);
+ ok=all(t.basic_valid==1) && all(diff(d.x)>0) && d.h(1)==0 && d.h(end)==0;
+ audit(end+1,:)={ids(k),height(t),sum(t.basic_valid==1),string(ok),NaN}; %#ok<AGROW>
+ if ~ok,continue;end
+ hand(char(ids(k)))=d;official=S.discharge_m3s(S.survey_id==ids(k));
+ for method=methods
+  for n=[2,4,8,16]
+   tt=tic;[q,exact]=rn_manual(d,method,n);seconds=toc(tt);
+   rows(end+1,:)={ids(k),method,n,q,exact,official,abs(q-exact),q-official,seconds}; %#ok<AGROW>
+  end
+ end
+end
+manual=cell2table(rows,'VariableNames',{'ID','Method','N','Q','Exact','Official','IntegrationError','Difference','Seconds'});
+rn_saveT(out,"manual",manual);fprintf('人工断面完成：%d\n',hand.Count);
+rows={};ids=unique(A.transect_id);
+for k=1:numel(ids)
+ t=A(A.transect_id==ids(k),:);[d,reason,ratio]=rn_recover(t);
+ nv=0;if ~isempty(d),nv=numel(d.v);end
+ audit(end+1,:)={ids(k),height(t),nv,reason,ratio}; %#ok<AGROW>
+ if isempty(d),continue;end
+ boats(char(ids(k)))=d;f=rn_field(d);
+ sid=t.survey_id(1);official=S.discharge_m3s(S.survey_id==sid);
+ for method=methods
+  for n=[40,80,160,320]
+   tt=tic;[q,obs]=rn_flux(f,method,n,n/5);seconds=toc(tt);
+   rows(end+1,:)={ids(k),sid,method,n,n/5,q,obs,q-obs,official,seconds}; %#ok<AGROW>
+  end
+ end
+ fprintf('航次 %s 完成\n',ids(k));
+end
+adcp=cell2table(rows,'VariableNames',{'ID','Survey','Method','N','M','Q','Observed','Fill','Official','Seconds'});
+rn_saveT(out,"adcp",adcp);
+audit=cell2table(audit,'VariableNames',{'ID','Raw','Valid','Status','AxisRatio'});rn_saveT(out,"audit",audit);
+rows={};
+for kind=["Polynomial","Exponential","Reconstructed"]
+ for method=methods
+  prev=NaN;
+  for n=[2,4,8,16,32,64]
+   [x,w]=rn_quad(n,method);h=4*x.*(1-x);
+   if kind=="Polynomial",truth=1/3;q=(w'*(1-x))*(w'*h);
+   elseif kind=="Exponential",truth=2*(3-exp(1));q=(w'*(1-x))*(w'*(h.*exp(x)));
+   else
+    z=(0:n)'/n;d=struct('x',z,'h',4*z.*(1-z),'v',exp(z)/2);
+    truth=2*(3-exp(1));q=rn_manual(d,method,4);
+   end
+   er=abs(q-truth);order=NaN;if min(er,prev)>1e-13 && isfinite(prev),order=log2(prev/er);end
+   rows(end+1,:)={kind,method,n,q,truth,er,order};prev=er; %#ok<AGROW>
+  end
+ end
+end
+benchmark=cell2table(rows,'VariableNames',{'Case','Method','N','Q','Exact','Error','Order'});
+rn_saveT(out,"benchmark",benchmark);
+R=struct('manual',manual,'adcp',adcp,'audit',audit,'benchmark',benchmark,'hand',hand,'boats',boats);
+end
+function [x,w]=rn_quad(n,method)
+    persistent cache
+    if isempty(cache),cache=containers.Map;end
+    key=sprintf('%s_%d',method,n);
+    if isKey(cache,key),v=cache(key);x=v{1};w=v{2};return;end
+    assert(mod(n,2)==0);
+    x=(0:n)'/n;w=ones(n+1,1);w(2:end-1)=2;
+    switch string(method)
+        case "Simpson",w(2:2:end-1)=4;w=w/(3*n);
+        case "Trapezoid",w=w/(2*n);
+        case "Gauss"
+            g=[-sqrt(3/5),0,sqrt(3/5)];
+            x=reshape(((0:n-1)'+(g+1)/2)',[],1)/n;
+            w=repmat([5;8;5]/(18*n),n,1);
+        case "Spline"
+            w=zeros(n+1,1);
+            for k=1:n+1
+                y=zeros(1,n+1);y(k)=1;pp=spline(x,y);
+                c=pp.coefs;d=diff(pp.breaks)';powers=pp.order:-1:1;
+                w(k)=sum(sum(c.*(d.^powers)./powers,2));
+            end
+    end
+    assert(abs(sum(w)-1)<1e-10);cache(key)={x,w};
+end
+function pp=rn_natural(x,y)
+    x=x(:);y=y(:);n=numel(x);h=diff(x);
+    M=zeros(n,1);
+    if n>2
+        A=diag(2*(h(1:end-1)+h(2:end)));
+        if n>3,A=A+diag(h(2:end-1),1)+diag(h(2:end-1),-1);end
+        M(2:end-1)=A\(6*diff(diff(y)./h));
+    end
+    c=[diff(M)./(6*h),M(1:end-1)/2,diff(y)./h-h.*(2*M(1:end-1)+M(2:end))/6,y(1:end-1)];
+    pp=mkpp(x',c);
+end
+function [Q,exact]=rn_manual(d,method,n)
+    [t,w]=rn_quad(n,method);dx=diff(d.x);
+    X=d.x(1:end-1)+dx*t';
+    H=interp1(d.x,d.h,X,'linear');V=interp1(d.x,d.v,X,'linear');
+    Q=sum(dx.*((H.*V)*w));
+    exact=sum(dx/6.*(2*d.h(1:end-1).*d.v(1:end-1)+d.h(1:end-1).*d.v(2:end)+d.h(2:end).*d.v(1:end-1)+2*d.h(2:end).*d.v(2:end)));
+end
+function [d,reason,ratio]=rn_recover(t)
+    d=[];ratio=NaN;reason="通过";
+    t=sortrows(t,{'ensemble','cell'});[~,ii]=unique(t.ensemble,'stable');r=t(ii,:);
+    dt=r.ensemble_duration_s;
+    if r.ensemble(1)==1 && isnan(dt(1)),dt(1)=0;end
+    if r.ensemble(1)~=1 || any(diff(r.ensemble)~=1) || any(~isfinite(dt))
+        reason="航迹时段缺失";return;
+    end
+    b=[r.boat_east_velocity_mps,r.boat_north_velocity_mps];
+    if any(~isfinite(b),'all'),reason="船速缺失";return;end
+    pos=cumsum(b.*dt,1);[~,sv,vec]=svd(pos-mean(pos),0);ratio=sv(2,2)/sv(1,1);
+    if ratio>.15,reason="航迹偏离直线";return;end
+    e=vec(:,1);
+    if ((pos(end,:)-pos(1,:))*e>0)~=(r.start_bank(1)=="Left"),e=-e;end
+    ok=t.passes_all_qrev_filters==1 & t.above_sidelobe_limit==1 & t.selected_transect==1 & t.coordinate_system=="Earth";
+    ok=ok & all(isfinite([t.east_velocity_mps,t.north_velocity_mps,t.water_depth_m,t.cell_depth_m]),2);
+    g=t(ok,:);normal=[-e(2);e(1)];v=[g.east_velocity_mps,g.north_velocity_mps]*normal;
+    if mean(v)<0,normal=-normal;v=-v;end
+    x=pos*e;x=x-min(x)+r.left_bank_gap_m(1);B=max(x)+r.right_bank_gap_m(1);
+    d=struct('x',x(g.ensemble),'h',g.water_depth_m,'a',g.cell_depth_m./g.water_depth_m,'v',v,'B',B,'normal',normal);
+end
+function f=rn_field(d)
+    [xx,ii,kk]=unique(d.x);hh=d.h(ii);
+    f=struct('xx',xx,'hh',hh,'lo',accumarray(kk,d.a,[],@min),'hi',accumarray(kk,d.a,[],@max),'d',d);
+    [points,~,group]=unique([d.x,d.h.*d.a],'rows');
+    values=accumarray(group,d.v,[],@mean);
+    f.F=scatteredInterpolant(points(:,1),points(:,2),values,'linear','none');
+end
+function [H,V,mask]=rn_sample(f,X,A,flat)
+    if nargin<4,flat=false;end
+    X=X(:)';A=A(:);Y=min(max(X,f.xx(1)),f.xx(end));
+    H=interp1([0;f.xx;f.d.B],[0;f.hh;0],X,'linear');
+    L=interp1(f.xx,f.lo,Y);R=interp1(f.xx,f.hi,Y);dep=interp1(f.xx,f.hh,Y);
+    P=min(max(A,L),R);YY=repmat(Y,numel(A),1);V=f.F(YY,P.*dep);
+    mask=A>=L & A<=R & X==Y & isfinite(V);
+    bad=~isfinite(V);
+    for j=find(any(bad,1))
+        [~,k]=min(abs(f.xx-Y(j)));ix=f.d.x==f.xx(k);
+        [az,order]=sort(f.d.a(ix));vz=f.d.v(ix);vz=vz(order);
+        [az,ia]=unique(az);vz=vz(ia);
+        if numel(az)>1,V(bad(:,j),j)=interp1(az,vz,P(bad(:,j),j),'linear','extrap');
+        else,V(bad(:,j),j)=vz;end
+    end
+    if ~flat,V=V.*min(1,(1-A)./max(1-R,1e-12));end
+end
+function [Q,observed]=rn_flux(f,method,n,m,flat)
+    if nargin<5,flat=false;end
+    [x,w]=rn_quad(n,method);[a,b]=rn_quad(m,method);
+    [h,v,mask]=rn_sample(f,x*f.d.B,a,flat);
+    q=b.*v.*(f.d.B*w'.*h);Q=sum(q,'all');observed=sum(q(mask));
+end
+function q=rn_quantile(x,p)
+    x=sort(x,1);n=size(x,1);r=1+(n-1)*p(:);lo=floor(r);hi=ceil(r);w=r-lo;
+    q=(1-w).*x(lo,:)+w.*x(hi,:);
+end
+function rn_saveT(out,name,T)
+    record_table(T,fullfile(out,name+".csv"),'Encoding','UTF-8');
+end
+function record_table(T,filename,varargin)
+root=fileparts(fileparts(mfilename('fullpath')));
+[~,program]=fileparts(mfilename('fullpath'));
+target=fullfile(root,'results',[program '.csv']);
+[~,section]=fileparts(filename);
+N=height(T)*width(T); rows=strings(N,5); cursor=0;
+for col=1:width(T)
+    value=T.(T.Properties.VariableNames{col});
+    kind="text";if isnumeric(value),kind="numeric";elseif islogical(value),kind="logical";end
+    for row=1:height(T)
+        cursor=cursor+1;
+        if kind=="numeric", text=compose('%.17g',value(row));
+        else, text=string(value(row,:));end
+        rows(cursor,:)=[string(section),string(row),string(T.Properties.VariableNames{col}),join(text,','),kind];
+    end
+end
+header={'Result','Row','Field','Value','Type'};
+if isfile(target)
+    options=detectImportOptions(target,'TextType','string');options=setvartype(options,'string');
+    old=readtable(target,options); old=string(table2cell(old));
+    old=old(old(:,1)~=string(section),:);rows=[old;rows];
+end
+writecell([header;cellstr(rows)],target,'Encoding','UTF-8');
+end
+function R=q2_02
+root=fileparts(fileparts(mfilename('fullpath')));out=fullfile(root,'results');
+if ~isfolder(out),mkdir(out);end
+rng(20261223,'twister');
+S=readtable(fullfile(root,'数据集','data2','surveys.csv'),'TextType','string','Delimiter',',','ReadVariableNames',true,'NumHeaderLines',0,'Encoding','UTF-8');
+P=readtable(fullfile(root,'数据集','data2','cross_section_points.csv'),'TextType','string','Delimiter',',','ReadVariableNames',true,'NumHeaderLines',0,'Encoding','UTF-8');
+A=readtable(fullfile(root,'数据集','data2','adcp_cells.csv'),'TextType','string','Delimiter',',','ReadVariableNames',true,'NumHeaderLines',0,'Encoding','UTF-8');
+assert(numel(unique(S.survey_id))==height(S));
+assert(all(ismember(P.survey_id,S.survey_id)) && all(ismember(A.survey_id,S.survey_id)));
+R1=river_matlab_q1(S,P,A,out);
+R=river_matlab_q2(R1,out);
+fprintf("q2_02 完成。\n");
+end
+function R=river_matlab_q1(S,P,A,out)
+methods=["Trapezoid","Simpson","Gauss","Spline"];rows={};audit={};
+hand=containers.Map;boats=containers.Map;ids=unique(P.survey_id);
+for k=1:numel(ids)
+ t=sortrows(P(P.survey_id==ids(k),:),'distance_m');
+ d=struct('x',t.distance_m-t.distance_m(1),'h',t.depth_m,'v',t.mean_velocity_mps);
+ ok=all(t.basic_valid==1) && all(diff(d.x)>0) && d.h(1)==0 && d.h(end)==0;
+ audit(end+1,:)={ids(k),height(t),sum(t.basic_valid==1),string(ok),NaN}; %#ok<AGROW>
+ if ~ok,continue;end
+ hand(char(ids(k)))=d;official=S.discharge_m3s(S.survey_id==ids(k));
+ for method=methods
+  for n=[2,4,8,16]
+   tt=tic;[q,exact]=rn_manual(d,method,n);seconds=toc(tt);
+   rows(end+1,:)={ids(k),method,n,q,exact,official,abs(q-exact),q-official,seconds}; %#ok<AGROW>
+  end
+ end
+end
+manual=cell2table(rows,'VariableNames',{'ID','Method','N','Q','Exact','Official','IntegrationError','Difference','Seconds'});
+rn_saveT(out,"manual",manual);fprintf('人工断面完成：%d\n',hand.Count);
+rows={};ids=unique(A.transect_id);
+for k=1:numel(ids)
+ t=A(A.transect_id==ids(k),:);[d,reason,ratio]=rn_recover(t);
+ nv=0;if ~isempty(d),nv=numel(d.v);end
+ audit(end+1,:)={ids(k),height(t),nv,reason,ratio}; %#ok<AGROW>
+ if isempty(d),continue;end
+ boats(char(ids(k)))=d;f=rn_field(d);
+ sid=t.survey_id(1);official=S.discharge_m3s(S.survey_id==sid);
+ for method=methods
+  for n=[40,80,160,320]
+   tt=tic;[q,obs]=rn_flux(f,method,n,n/5);seconds=toc(tt);
+   rows(end+1,:)={ids(k),sid,method,n,n/5,q,obs,q-obs,official,seconds}; %#ok<AGROW>
+  end
+ end
+ fprintf('航次 %s 完成\n',ids(k));
+end
+adcp=cell2table(rows,'VariableNames',{'ID','Survey','Method','N','M','Q','Observed','Fill','Official','Seconds'});
+rn_saveT(out,"adcp",adcp);
+audit=cell2table(audit,'VariableNames',{'ID','Raw','Valid','Status','AxisRatio'});rn_saveT(out,"audit",audit);
+rows={};
+for kind=["Polynomial","Exponential","Reconstructed"]
+ for method=methods
+  prev=NaN;
+  for n=[2,4,8,16,32,64]
+   [x,w]=rn_quad(n,method);h=4*x.*(1-x);
+   if kind=="Polynomial",truth=1/3;q=(w'*(1-x))*(w'*h);
+   elseif kind=="Exponential",truth=2*(3-exp(1));q=(w'*(1-x))*(w'*(h.*exp(x)));
+   else
+    z=(0:n)'/n;d=struct('x',z,'h',4*z.*(1-z),'v',exp(z)/2);
+    truth=2*(3-exp(1));q=rn_manual(d,method,4);
+   end
+   er=abs(q-truth);order=NaN;if min(er,prev)>1e-13 && isfinite(prev),order=log2(prev/er);end
+   rows(end+1,:)={kind,method,n,q,truth,er,order};prev=er; %#ok<AGROW>
+  end
+ end
+end
+benchmark=cell2table(rows,'VariableNames',{'Case','Method','N','Q','Exact','Error','Order'});
+rn_saveT(out,"benchmark",benchmark);
+R=struct('manual',manual,'adcp',adcp,'audit',audit,'benchmark',benchmark,'hand',hand,'boats',boats);
+end
+function R=river_matlab_q2(R1,out)
+rng(20261223,'twister');N=400;reps=100;
+hand=R1.hand('ARIK_179');boat=R1.boats('ARIK_131_T02');
+labels=["坐标","水深","流速","联合减半","联合","联合加倍","共享水深偏差","共享流速偏差"];
+scales=[.005 0 0 0 0;0 .005 0 0 0;0 0 .01 0 0;.0025 .0025 .005 0 0;.005 .005 .01 0 0;.01 .01 .02 0 0;.005 .005 .01 .005 0;.005 .005 .01 0 .01];
+rows={};draws={};
+for isboat=0:1
+ if isboat,d=boat;id="ARIK_131_T02";else,d=hand;id="ARIK_179";end
+ for c=1:numel(labels)
+  q=zeros(N,1);
+  for k=1:N,q(k)=perturb(d,scales(c,:));end
+  interval=rn_quantile(q,[.025,.975]);
+  rows(end+1,:)={id,labels(c),N,mean(q),std(q),interval(1),interval(2),std(q)/sqrt(N)}; %#ok<AGROW>
+  draws{end+1}=q; %#ok<AGROW>
+  fprintf('蒙特卡洛 %s %s 完成，均值 %.6f\n',id,labels(c),mean(q));
+ end
+end
+uncertainty=cell2table(rows,'VariableNames',{'ID','Case','N','Mean','Std','Lower','Upper','MCSE'});
+rn_saveT(out,"uncertainty",uncertainty);
+sample=reshape(repmat((1:N)',1,numel(draws)),[],1);
+Q=vertcat(draws{:});
+ID=repelem(uncertainty.ID,N); Case=repelem(uncertainty.Case,N);
+record_table(table(ID,Case,sample,Q),fullfile(out,'mc_draws.csv'));
+rows={};locations={};
+for realdata=0:1
+ if realdata
+  d=boat;[xx,ii,kk]=unique(d.x);hh=d.h(ii);counts=accumarray(kk,1);pool=xx(counts>=4);
+  B=d.B;left=pool(1);right=pool(end);ff=rn_field(d);ref=rn_flux(ff,'Simpson',160,32);id="ARIK_131_T02";
+ else
+  B=1;left=.02;right=.98;ref=1/3;id="解析断面";
+ end
+ X=linspace(left,right,1001)';
+ if realdata,H=interp1(xx,hh,X);else,H=4*X.*(1-X);end
+ for M=[24,48,96]
+  n=M/4;
+  for scheme=["等间距","深水加密","近岸加密","分层随机","自适应"]
+   nr=1;if scheme=="分层随机",nr=reps;end
+   err=zeros(nr,1);
+   for r=1:nr
+    chosen=[];blocks=[];rates=[];
+    t=linspace(0,1,n)';
+    if scheme=="自适应",t=linspace(0,1,max(4,floor(n/2)))';end
+    if scheme=="近岸加密",t=(1-cos(pi*t))/2;end
+    if scheme=="分层随机",t(2:end-1)=((0:n-3)'+rand(n-2,1))/(n-2);end
+    if scheme=="深水加密",cdf=cumsum(H);t=(interp1(cdf/cdf(end),X,t,'linear','extrap')-left)/(right-left);t([1,end])=[0;1];end
+    targets=left+t*(right-left);
+    for j=1:numel(targets),addpoint(targets(j));end
+    while numel(chosen)<n
+     [xs,ord]=sort(chosen);score=diff(xs).*(abs(diff(rates(ord)))+1e-8);
+     if realdata
+      for j=1:numel(score)
+       if ~any(pool>xs(j)&pool<xs(j+1)&~ismember(pool,chosen)),score(j)=-1;end
+      end
+     end
+     [~,j]=max(score);addpoint((xs(j)+xs(j+1))/2);
+    end
+    assert(numel(unique(chosen))*4==M);
+    dd=struct('x',blocks(:,1),'h',blocks(:,2),'a',blocks(:,3),'v',blocks(:,4),'B',B);
+    estimate=rn_flux(rn_field(dd),'Simpson',160,32);
+    err(r)=abs(estimate/ref-1)*100;
+    if r==1 && M==48,locations(end+1,:)={id,scheme,sort(chosen)};end %#ok<AGROW>
+   end
+   rows(end+1,:)={id,scheme,M,nr,ref,mean(err),std(err),rn_quantile(err,.95)}; %#ok<AGROW>
+   fprintf('布点 %s %s M=%d 完成\n',id,scheme,M);
+  end
+ end
+end
+design=cell2table(rows,'VariableNames',{'Case','Scheme','M','Repeats','Reference','MeanErrorPct','StdErrorPct','P95Pct'});
+rn_saveT(out,"design",design);
+R=struct('uncertainty',uncertainty,'draws',{draws},'design',design,'locations',{locations},'scales',scales);
+ function addpoint(target)
+  if realdata
+   distance=abs(pool-target);distance(ismember(pool,chosen))=Inf;[~,j]=min(distance);xp=pool(j);
+   available=find(d.x==xp);ix=zeros(4,1);depths=[.15,.4,.65,.9];
+   for tindex=1:4
+    [~,kindex]=min(abs(d.a(available)-depths(tindex)));ix(tindex)=available(kindex);available(kindex)=[];
+   end
+   h=d.h(ix(1));av=d.a(ix);v=d.v(ix);
+  else
+   xp=target;h=4*xp*(1-xp);av=[.15;.4;.65;.9];v=1-av;
+  end
+  chosen(end+1,1)=xp;rates(end+1,1)=h*mean(v);
+  blocks=[blocks;repmat([xp,h],4,1),av,v]; %#ok<AGROW>
+ end
+end
+function q=perturb(d,sc)
+boat=isfield(d,'a');[X,ii,kk]=unique(d.x);H=d.h(ii);
+if boat,B=d.B;else,B=d.x(end);end
+Y=X;active=X>0&X<B;
+if sc(1)>0
+ bad=active;
+ while any(bad),Y(bad)=X(bad)+sc(1)*randn(sum(bad),1);bad=active&(Y<=0|Y>=B);end
+end
+D=H;positive=H>0;bias=sc(4)*randn;
+while any(H(positive)+bias<=0),bias=sc(4)*randn;end
+if sc(2)>0 || sc(4)>0
+ bad=positive;
+ while any(bad),D(bad)=H(bad)+bias+sc(2)*randn(sum(bad),1);bad=positive&D<=0;end
+end
+v=d.v+sc(3)*randn(size(d.v))+sc(5)*randn;
+if boat
+ dd=struct('x',Y(kk),'h',D(kk),'a',d.a,'v',v,'B',B);q=rn_flux(rn_field(dd),'Simpson',160,32);
+else
+ [x,order]=sort(Y);dd=struct('x',x,'h',D(order),'v',v(order));q=rn_manual(dd,'Simpson',16);
+end
+end
+function [x,w]=rn_quad(n,method)
+    persistent cache
+    if isempty(cache),cache=containers.Map;end
+    key=sprintf('%s_%d',method,n);
+    if isKey(cache,key),v=cache(key);x=v{1};w=v{2};return;end
+    assert(mod(n,2)==0);
+    x=(0:n)'/n;w=ones(n+1,1);w(2:end-1)=2;
+    switch string(method)
+        case "Simpson",w(2:2:end-1)=4;w=w/(3*n);
+        case "Trapezoid",w=w/(2*n);
+        case "Gauss"
+            g=[-sqrt(3/5),0,sqrt(3/5)];
+            x=reshape(((0:n-1)'+(g+1)/2)',[],1)/n;
+            w=repmat([5;8;5]/(18*n),n,1);
+        case "Spline"
+            w=zeros(n+1,1);
+            for k=1:n+1
+                y=zeros(1,n+1);y(k)=1;pp=spline(x,y);
+                c=pp.coefs;d=diff(pp.breaks)';powers=pp.order:-1:1;
+                w(k)=sum(sum(c.*(d.^powers)./powers,2));
+            end
+    end
+    assert(abs(sum(w)-1)<1e-10);cache(key)={x,w};
+end
+function pp=rn_natural(x,y)
+    x=x(:);y=y(:);n=numel(x);h=diff(x);
+    M=zeros(n,1);
+    if n>2
+        A=diag(2*(h(1:end-1)+h(2:end)));
+        if n>3,A=A+diag(h(2:end-1),1)+diag(h(2:end-1),-1);end
+        M(2:end-1)=A\(6*diff(diff(y)./h));
+    end
+    c=[diff(M)./(6*h),M(1:end-1)/2,diff(y)./h-h.*(2*M(1:end-1)+M(2:end))/6,y(1:end-1)];
+    pp=mkpp(x',c);
+end
+function [Q,exact]=rn_manual(d,method,n)
+    [t,w]=rn_quad(n,method);dx=diff(d.x);
+    X=d.x(1:end-1)+dx*t';
+    H=interp1(d.x,d.h,X,'linear');V=interp1(d.x,d.v,X,'linear');
+    Q=sum(dx.*((H.*V)*w));
+    exact=sum(dx/6.*(2*d.h(1:end-1).*d.v(1:end-1)+d.h(1:end-1).*d.v(2:end)+d.h(2:end).*d.v(1:end-1)+2*d.h(2:end).*d.v(2:end)));
+end
+function [d,reason,ratio]=rn_recover(t)
+    d=[];ratio=NaN;reason="通过";
+    t=sortrows(t,{'ensemble','cell'});[~,ii]=unique(t.ensemble,'stable');r=t(ii,:);
+    dt=r.ensemble_duration_s;
+    if r.ensemble(1)==1 && isnan(dt(1)),dt(1)=0;end
+    if r.ensemble(1)~=1 || any(diff(r.ensemble)~=1) || any(~isfinite(dt))
+        reason="航迹时段缺失";return;
+    end
+    b=[r.boat_east_velocity_mps,r.boat_north_velocity_mps];
+    if any(~isfinite(b),'all'),reason="船速缺失";return;end
+    pos=cumsum(b.*dt,1);[~,sv,vec]=svd(pos-mean(pos),0);ratio=sv(2,2)/sv(1,1);
+    if ratio>.15,reason="航迹偏离直线";return;end
+    e=vec(:,1);
+    if ((pos(end,:)-pos(1,:))*e>0)~=(r.start_bank(1)=="Left"),e=-e;end
+    ok=t.passes_all_qrev_filters==1 & t.above_sidelobe_limit==1 & t.selected_transect==1 & t.coordinate_system=="Earth";
+    ok=ok & all(isfinite([t.east_velocity_mps,t.north_velocity_mps,t.water_depth_m,t.cell_depth_m]),2);
+    g=t(ok,:);normal=[-e(2);e(1)];v=[g.east_velocity_mps,g.north_velocity_mps]*normal;
+    if mean(v)<0,normal=-normal;v=-v;end
+    x=pos*e;x=x-min(x)+r.left_bank_gap_m(1);B=max(x)+r.right_bank_gap_m(1);
+    d=struct('x',x(g.ensemble),'h',g.water_depth_m,'a',g.cell_depth_m./g.water_depth_m,'v',v,'B',B,'normal',normal);
+end
+function f=rn_field(d)
+    [xx,ii,kk]=unique(d.x);hh=d.h(ii);
+    f=struct('xx',xx,'hh',hh,'lo',accumarray(kk,d.a,[],@min),'hi',accumarray(kk,d.a,[],@max),'d',d);
+    [points,~,group]=unique([d.x,d.h.*d.a],'rows');
+    values=accumarray(group,d.v,[],@mean);
+    f.F=scatteredInterpolant(points(:,1),points(:,2),values,'linear','none');
+end
+function [H,V,mask]=rn_sample(f,X,A,flat)
+    if nargin<4,flat=false;end
+    X=X(:)';A=A(:);Y=min(max(X,f.xx(1)),f.xx(end));
+    H=interp1([0;f.xx;f.d.B],[0;f.hh;0],X,'linear');
+    L=interp1(f.xx,f.lo,Y);R=interp1(f.xx,f.hi,Y);dep=interp1(f.xx,f.hh,Y);
+    P=min(max(A,L),R);YY=repmat(Y,numel(A),1);V=f.F(YY,P.*dep);
+    mask=A>=L & A<=R & X==Y & isfinite(V);
+    bad=~isfinite(V);
+    for j=find(any(bad,1))
+        [~,k]=min(abs(f.xx-Y(j)));ix=f.d.x==f.xx(k);
+        [az,order]=sort(f.d.a(ix));vz=f.d.v(ix);vz=vz(order);
+        [az,ia]=unique(az);vz=vz(ia);
+        if numel(az)>1,V(bad(:,j),j)=interp1(az,vz,P(bad(:,j),j),'linear','extrap');
+        else,V(bad(:,j),j)=vz;end
+    end
+    if ~flat,V=V.*min(1,(1-A)./max(1-R,1e-12));end
+end
+function [Q,observed]=rn_flux(f,method,n,m,flat)
+    if nargin<5,flat=false;end
+    [x,w]=rn_quad(n,method);[a,b]=rn_quad(m,method);
+    [h,v,mask]=rn_sample(f,x*f.d.B,a,flat);
+    q=b.*v.*(f.d.B*w'.*h);Q=sum(q,'all');observed=sum(q(mask));
+end
+function q=rn_quantile(x,p)
+    x=sort(x,1);n=size(x,1);r=1+(n-1)*p(:);lo=floor(r);hi=ceil(r);w=r-lo;
+    q=(1-w).*x(lo,:)+w.*x(hi,:);
+end
+function rn_saveT(out,name,T)
+    record_table(T,fullfile(out,name+".csv"),'Encoding','UTF-8');
+end
+function record_table(T,filename,varargin)
+root=fileparts(fileparts(mfilename('fullpath')));
+[~,program]=fileparts(mfilename('fullpath'));
+target=fullfile(root,'results',[program '.csv']);
+[~,section]=fileparts(filename);
+if ismember(string(section),["manual","adcp","audit","benchmark"]),return;end
+N=height(T)*width(T); rows=strings(N,5); cursor=0;
+for col=1:width(T)
+    value=T.(T.Properties.VariableNames{col});
+    kind="text";if isnumeric(value),kind="numeric";elseif islogical(value),kind="logical";end
+    for row=1:height(T)
+        cursor=cursor+1;
+        if kind=="numeric", text=compose('%.17g',value(row));
+        else, text=string(value(row,:));end
+        rows(cursor,:)=[string(section),string(row),string(T.Properties.VariableNames{col}),join(text,','),kind];
+    end
+end
+header={'Result','Row','Field','Value','Type'};
+if isfile(target)
+    options=detectImportOptions(target,'TextType','string');options=setvartype(options,'string');
+    old=readtable(target,options); old=string(table2cell(old));
+    old=old(old(:,1)~=string(section),:);rows=[old;rows];
+end
+writecell([header;cellstr(rows)],target,'Encoding','UTF-8');
+end
+function R=q2_03
+root=fileparts(fileparts(mfilename('fullpath')));out=fullfile(root,'results');
+if ~isfolder(out),mkdir(out);end
+rng(20261223,'twister');
+S=readtable(fullfile(root,'数据集','data2','surveys.csv'),'TextType','string','Delimiter',',','ReadVariableNames',true,'NumHeaderLines',0,'Encoding','UTF-8');
+P=readtable(fullfile(root,'数据集','data2','cross_section_points.csv'),'TextType','string','Delimiter',',','ReadVariableNames',true,'NumHeaderLines',0,'Encoding','UTF-8');
+A=readtable(fullfile(root,'数据集','data2','adcp_cells.csv'),'TextType','string','Delimiter',',','ReadVariableNames',true,'NumHeaderLines',0,'Encoding','UTF-8');
+assert(numel(unique(S.survey_id))==height(S));
+assert(all(ismember(P.survey_id,S.survey_id)) && all(ismember(A.survey_id,S.survey_id)));
+R=river_matlab_q3(S,out);
+fprintf("q2_03 完成。\n");
+end
+function R=river_matlab_q3(S,out)
+rng(157,'twister');B=500;L=8;
+S=sortrows(S,'datetime_utc');
+issue=S.sampling_issue;issue(ismissing(issue))="";
+ok=S.has_stage_discharge==1 & S.discharge_m3s>=0 & issue~="location dry" & S.gauge_id=="ARIK.AOS.gauge" & S.measurement_location=="ARIK.AOS.discharge";
+T=S(ok,:);year=str2double(extractBefore(T.datetime_utc,5));train=year<2023;
+x=T.stage_m(train);y=T.discharge_m3s(train);z=T.stage_m(~train);observed=T.discharge_m3s(~train);n=numel(x);
+grid=linspace(min(x),max(x),201)';ext=linspace(max(x),max(x)+.2,51)';zz=[z;grid];
+ix=zeros(n,B);
+for k=1:B
+ starts=randi(n-L+1,ceil(n/L),1);a=starts+(0:L-1);a=reshape(a',[],1);ix(:,k)=a(1:n);
+end
+[~,near]=sort(abs(zz-x'),2);near=near(:,1:min(25,n));
+rows={};tune={};predrows={};curverows={};models=cell(4,1);
+names=["线性","幂函数","多项式","平滑样条"];
+candidates={1,0,[2 3],[.00001 .0001 .001 .01 .1 1]};
+for k=1:4
+ options=candidates{k};scores=zeros(size(options));
+ for ci=1:numel(options)
+  err=[];edges=round(linspace(floor(n/2)+1,n+1,5));
+  for j=1:4
+   v=edges(j):edges(j+1)-1;f=fitmodel(x(1:v(1)-1),y(1:v(1)-1),k,options(ci));
+   err=[err;predict(f,x(v))-y(v)]; %#ok<AGROW>
+  end
+  scores(ci)=sqrt(mean(err.^2));tune(end+1,:)={names(k),options(ci),scores(ci)}; %#ok<AGROW>
+ end
+ [~,best]=min(scores);param=options(best);f=fitmodel(x,y,k,param);models{k}=f;
+ pred=predict(f,z);res=y-predict(f,x);samples=zeros(numel(zz),B);
+ for b=1:B
+  ff=fitmodel(x(ix(:,b)),y(ix(:,b)),k,param);
+  sampleindex=near(sub2ind(size(near),(1:numel(zz))',randi(size(near,2),numel(zz),1)));
+  samples(:,b)=predict(ff,zz)+res(sampleindex);
+ end
+ q=rn_quantile(samples',[.025,.975]);lo=q(1,:)';hi=q(2,:)';nv=numel(z);
+ e=observed-pred;covered=observed>=lo(1:nv)&observed<=hi(1:nv);
+ rows(end+1,:)={names(k),param,n,nv,sqrt(mean(e.^2)),mean(abs(e)),mean(e),mean(covered),min(x),max(x)}; %#ok<AGROW>
+ test=T(~train,:);
+ for j=1:nv,predrows(end+1,:)={names(k),test.survey_id(j),test.datetime_utc(j),z(j),observed(j),pred(j),e(j),lo(j),hi(j),covered(j)};end %#ok<AGROW>
+ yy=predict(f,[grid;ext]);
+ for j=1:numel(yy)
+  if j<=numel(grid),lower=lo(nv+j);upper=hi(nv+j);else,lower=NaN;upper=NaN;end
+  hh=[grid;ext];curverows(end+1,:)={names(k),hh(j),yy(j),lower,upper,j>numel(grid)}; %#ok<AGROW>
+ end
+ fprintf('水位拟合 %s: RMSE %.4f L/s, 参数 %.6g\n',names(k),sqrt(mean(e.^2))*1000,param);
+end
+rating=cell2table(rows,'VariableNames',{'Model','Parameter','TrainN','TestN','RMSE','MAE','Bias','Coverage','Hmin','Hmax'});
+rolling=cell2table(tune,'VariableNames',{'Model','Parameter','RMSE'});
+predictions=cell2table(predrows,'VariableNames',{'Model','ID','Date','H','Q','Predicted','Residual','Lower','Upper','Covered'});
+curves=cell2table(curverows,'VariableNames',{'Model','H','Q','Lower','Upper','Extrapolation'});
+rn_saveT(out,"rating",rating);rn_saveT(out,"rolling",rolling);rn_saveT(out,"predictions",predictions);rn_saveT(out,"curves",curves);
+rn_saveT(out,"rating_data",T);
+R=struct('rating',rating,'rolling',rolling,'predictions',predictions,'curves',curves,'models',{models},'data',T,'train',train);
+end
+function f=fitmodel(x,y,kind,param)
+f=struct('kind',kind);
+switch kind
+ case {1,3}
+  [f.p,~,f.mu]=polyfit(x,y,param);
+ case 2
+  upper=min(0,min(x)-.001);
+  h=fminbnd(@(h)inner(h,x,y),-1,upper,optimset('TolX',1e-7,'Display','off'));
+  b=fminbnd(@(b)loss(h,b,x,y),.05,6,optimset('TolX',1e-7,'Display','off'));
+  [~,alpha]=loss(h,b,x,y);f.h=h;f.b=b;f.alpha=alpha;
+ case 4
+  [xx,~,ix]=unique(x);weight=accumarray(ix,1);yy=accumarray(ix,y)./weight;
+  f.pp=csaps(xx,yy,1/(1+param),[],weight);
+end
+end
+function val=inner(h,x,y)
+[~,val]=fminbnd(@(b)loss(h,b,x,y),.05,6,optimset('TolX',1e-7,'Display','off'));
+end
+function [val,alpha]=loss(h,b,x,y)
+w=(x-h).^b;alpha=max(1e-12,(w'*y)/(w'*w));val=sum((y-alpha*w).^2);
+end
+function y=predict(f,x)
+switch f.kind
+ case {1,3},y=polyval(f.p,x,[],f.mu);
+ case 2,y=f.alpha*max(x-f.h,0).^f.b;
+ case 4,y=fnval(f.pp,x)';y=y(:);
+end
+end
+function [x,w]=rn_quad(n,method)
+    persistent cache
+    if isempty(cache),cache=containers.Map;end
+    key=sprintf('%s_%d',method,n);
+    if isKey(cache,key),v=cache(key);x=v{1};w=v{2};return;end
+    assert(mod(n,2)==0);
+    x=(0:n)'/n;w=ones(n+1,1);w(2:end-1)=2;
+    switch string(method)
+        case "Simpson",w(2:2:end-1)=4;w=w/(3*n);
+        case "Trapezoid",w=w/(2*n);
+        case "Gauss"
+            g=[-sqrt(3/5),0,sqrt(3/5)];
+            x=reshape(((0:n-1)'+(g+1)/2)',[],1)/n;
+            w=repmat([5;8;5]/(18*n),n,1);
+        case "Spline"
+            w=zeros(n+1,1);
+            for k=1:n+1
+                y=zeros(1,n+1);y(k)=1;pp=spline(x,y);
+                c=pp.coefs;d=diff(pp.breaks)';powers=pp.order:-1:1;
+                w(k)=sum(sum(c.*(d.^powers)./powers,2));
+            end
+    end
+    assert(abs(sum(w)-1)<1e-10);cache(key)={x,w};
+end
+function pp=rn_natural(x,y)
+    x=x(:);y=y(:);n=numel(x);h=diff(x);
+    M=zeros(n,1);
+    if n>2
+        A=diag(2*(h(1:end-1)+h(2:end)));
+        if n>3,A=A+diag(h(2:end-1),1)+diag(h(2:end-1),-1);end
+        M(2:end-1)=A\(6*diff(diff(y)./h));
+    end
+    c=[diff(M)./(6*h),M(1:end-1)/2,diff(y)./h-h.*(2*M(1:end-1)+M(2:end))/6,y(1:end-1)];
+    pp=mkpp(x',c);
+end
+function [Q,exact]=rn_manual(d,method,n)
+    [t,w]=rn_quad(n,method);dx=diff(d.x);
+    X=d.x(1:end-1)+dx*t';
+    H=interp1(d.x,d.h,X,'linear');V=interp1(d.x,d.v,X,'linear');
+    Q=sum(dx.*((H.*V)*w));
+    exact=sum(dx/6.*(2*d.h(1:end-1).*d.v(1:end-1)+d.h(1:end-1).*d.v(2:end)+d.h(2:end).*d.v(1:end-1)+2*d.h(2:end).*d.v(2:end)));
+end
+function [d,reason,ratio]=rn_recover(t)
+    d=[];ratio=NaN;reason="通过";
+    t=sortrows(t,{'ensemble','cell'});[~,ii]=unique(t.ensemble,'stable');r=t(ii,:);
+    dt=r.ensemble_duration_s;
+    if r.ensemble(1)==1 && isnan(dt(1)),dt(1)=0;end
+    if r.ensemble(1)~=1 || any(diff(r.ensemble)~=1) || any(~isfinite(dt))
+        reason="航迹时段缺失";return;
+    end
+    b=[r.boat_east_velocity_mps,r.boat_north_velocity_mps];
+    if any(~isfinite(b),'all'),reason="船速缺失";return;end
+    pos=cumsum(b.*dt,1);[~,sv,vec]=svd(pos-mean(pos),0);ratio=sv(2,2)/sv(1,1);
+    if ratio>.15,reason="航迹偏离直线";return;end
+    e=vec(:,1);
+    if ((pos(end,:)-pos(1,:))*e>0)~=(r.start_bank(1)=="Left"),e=-e;end
+    ok=t.passes_all_qrev_filters==1 & t.above_sidelobe_limit==1 & t.selected_transect==1 & t.coordinate_system=="Earth";
+    ok=ok & all(isfinite([t.east_velocity_mps,t.north_velocity_mps,t.water_depth_m,t.cell_depth_m]),2);
+    g=t(ok,:);normal=[-e(2);e(1)];v=[g.east_velocity_mps,g.north_velocity_mps]*normal;
+    if mean(v)<0,normal=-normal;v=-v;end
+    x=pos*e;x=x-min(x)+r.left_bank_gap_m(1);B=max(x)+r.right_bank_gap_m(1);
+    d=struct('x',x(g.ensemble),'h',g.water_depth_m,'a',g.cell_depth_m./g.water_depth_m,'v',v,'B',B,'normal',normal);
+end
+function f=rn_field(d)
+    [xx,ii,kk]=unique(d.x);hh=d.h(ii);
+    f=struct('xx',xx,'hh',hh,'lo',accumarray(kk,d.a,[],@min),'hi',accumarray(kk,d.a,[],@max),'d',d);
+    [points,~,group]=unique([d.x,d.h.*d.a],'rows');
+    values=accumarray(group,d.v,[],@mean);
+    f.F=scatteredInterpolant(points(:,1),points(:,2),values,'linear','none');
+end
+function [H,V,mask]=rn_sample(f,X,A,flat)
+    if nargin<4,flat=false;end
+    X=X(:)';A=A(:);Y=min(max(X,f.xx(1)),f.xx(end));
+    H=interp1([0;f.xx;f.d.B],[0;f.hh;0],X,'linear');
+    L=interp1(f.xx,f.lo,Y);R=interp1(f.xx,f.hi,Y);dep=interp1(f.xx,f.hh,Y);
+    P=min(max(A,L),R);YY=repmat(Y,numel(A),1);V=f.F(YY,P.*dep);
+    mask=A>=L & A<=R & X==Y & isfinite(V);
+    bad=~isfinite(V);
+    for j=find(any(bad,1))
+        [~,k]=min(abs(f.xx-Y(j)));ix=f.d.x==f.xx(k);
+        [az,order]=sort(f.d.a(ix));vz=f.d.v(ix);vz=vz(order);
+        [az,ia]=unique(az);vz=vz(ia);
+        if numel(az)>1,V(bad(:,j),j)=interp1(az,vz,P(bad(:,j),j),'linear','extrap');
+        else,V(bad(:,j),j)=vz;end
+    end
+    if ~flat,V=V.*min(1,(1-A)./max(1-R,1e-12));end
+end
+function [Q,observed]=rn_flux(f,method,n,m,flat)
+    if nargin<5,flat=false;end
+    [x,w]=rn_quad(n,method);[a,b]=rn_quad(m,method);
+    [h,v,mask]=rn_sample(f,x*f.d.B,a,flat);
+    q=b.*v.*(f.d.B*w'.*h);Q=sum(q,'all');observed=sum(q(mask));
+end
+function q=rn_quantile(x,p)
+    x=sort(x,1);n=size(x,1);r=1+(n-1)*p(:);lo=floor(r);hi=ceil(r);w=r-lo;
+    q=(1-w).*x(lo,:)+w.*x(hi,:);
+end
+function rn_saveT(out,name,T)
+    record_table(T,fullfile(out,name+".csv"),'Encoding','UTF-8');
+end
+function record_table(T,filename,varargin)
+root=fileparts(fileparts(mfilename('fullpath')));
+[~,program]=fileparts(mfilename('fullpath'));
+target=fullfile(root,'results',[program '.csv']);
+[~,section]=fileparts(filename);
+N=height(T)*width(T); rows=strings(N,5); cursor=0;
+for col=1:width(T)
+    value=T.(T.Properties.VariableNames{col});
+    kind="text";if isnumeric(value),kind="numeric";elseif islogical(value),kind="logical";end
+    for row=1:height(T)
+        cursor=cursor+1;
+        if kind=="numeric", text=compose('%.17g',value(row));
+        else, text=string(value(row,:));end
+        rows(cursor,:)=[string(section),string(row),string(T.Properties.VariableNames{col}),join(text,','),kind];
+    end
+end
+header={'Result','Row','Field','Value','Type'};
+if isfile(target)
+    options=detectImportOptions(target,'TextType','string');options=setvartype(options,'string');
+    old=readtable(target,options); old=string(table2cell(old));
+    old=old(old(:,1)~=string(section),:);rows=[old;rows];
+end
+writecell([header;cellstr(rows)],target,'Encoding','UTF-8');
+end
+\end{MatlabCode}
+\end{tcolorbox}
 \end{document}
